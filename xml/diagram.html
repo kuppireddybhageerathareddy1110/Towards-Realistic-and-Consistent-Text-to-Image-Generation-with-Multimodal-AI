@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Character-based SDXL + ControlNet Architecture</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fafafa;
+      display: flex;
+      justify-content: center;
+      margin: 20px;
+    }
+    .diagram-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .pipeline {
+      border-radius: 12px;
+      padding: 10px;
+      margin: 20px;
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    }
+    .pipeline h3 {
+      text-align: center;
+      margin: 5px 0;
+    }
+    .block {
+      border-radius: 10px;
+      padding: 10px;
+      margin: 8px 0;
+      text-align: center;
+      font-size: 14px;
+      box-shadow: 1px 1px 4px rgba(0,0,0,0.1);
+    }
+    .p1 { border: 2px solid #1f77b4; background: linear-gradient(#D0E7FF,#FFFFFF); }
+    .p1-alt { border: 2px solid #ff7f0e; background: linear-gradient(#FFF5EB,#FFE5CC); }
+    .p2 { border: 2px solid #2ca02c; background: linear-gradient(#DFF8DF,#FFFFFF); }
+    .p3 { border: 2px solid #d62728; background: linear-gradient(#FFEDED,#FFFFFF); }
+    .outputs { border: 2px solid #333; background: linear-gradient(#FAFAFA,#EAEAEA); padding: 15px; font-weight: bold; }
+    .params { border: 2px solid #666; background: linear-gradient(#F5F5F5,#E0E0E0); padding: 12px; margin-bottom: 20px; }
+    .note { font-style: italic; font-size: 12px; max-width: 360px; }
+  </style>
+</head>
+<body>
+  <div class="diagram-container">
+
+    <h1>Character-based SDXL + ControlNet Architecture</h1>
+
+    <div class="params">
+      <strong>Parameters:</strong><br>
+      • num_steps: 28–30<br>
+      • guidance_scale: 7.5<br>
+      • controlnet_scale: 1.0<br>
+      • VAE: sdxl-vae<br>
+      • Seed: reproducible
+    </div>
+
+    <!-- Pipeline 1 -->
+    <div class="pipeline p1">
+      <h3>Pipeline 1: Local SDXL + ControlNet (Fallback HF)</h3>
+      <div class="block p1">Input: Text Prompt</div>
+      <div class="block p1">Load Reference Images<br>(front/back/pose/action)</div>
+      <div class="block p1">Local: SDXL + ControlNet<br>(UNet denoiser + ControlNet conditioning)</div>
+      <div class="block p1-alt">Fallback: Hugging Face API<br>(if local unavailable)</div>
+      <div class="block p1">Generate: Turnarounds / Actions / Scenes<br>Save to structured directories</div>
+    </div>
+
+    <!-- Pipeline 2 -->
+    <div class="pipeline p2">
+      <h3>Pipeline 2: Turnaround & Action Generation (SDXL + ControlNet)</h3>
+      <div class="block p2">Reference Image Upload<br>(front/back/left/right/action)</div>
+      <div class="block p2">Turnaround Generation<br>(SDXL + ControlNet conditioning)</div>
+      <div class="block p2">Action / Pose Generation<br>(multi-prompt & reference-guided)</div>
+      <div class="block p2">Outputs: Turnarounds / Poses<br>Saved: /outputs/turnarounds/</div>
+    </div>
+
+    <!-- Pipeline 3 -->
+    <div class="pipeline p3">
+      <h3>Pipeline 3: Storytelling Scene Generation (SDXL + ControlNet)</h3>
+      <div class="block p3">Inputs:<br>• Character references (turnarounds)<br>• Scene prompt / context</div>
+      <div class="block p3">ControlNet Conditioning<br>(edges / poses / layout)</div>
+      <div class="block p3">UNet Denoiser (SDXL backbone)<br>Classifier-free guidance</div>
+      <div class="block p3">VAE Decoder (latents → RGB)<br>Final: Scenes with character in context</div>
+    </div>
+
+    <!-- Final Outputs -->
+    <div class="outputs">
+      Final Outputs Folder:<br>
+      /outputs/scenes/ /outputs/turnarounds/ /outputs/poses/
+    </div>
+
+    <!-- Notes -->
+    <div class="note">
+      Notes:<br>
+      - Dashed arrows = file/reference flow<br>
+      - Solid colored arrows = internal pipeline steps<br>
+      - Each pipeline can run independently; outputs feed downstream pipelines for refinement
+    </div>
+
+  </div>
+</body>
+</html>

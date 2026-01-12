@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="SDXL_ControlNet_SceneGen" id="scenegen-001">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Inputs -->
+        <mxCell id="prompt" value="Text Prompt P" style="rounded=1;fillColor=#ADD8E6;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="150" y="50" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="refimg" value="Reference Image I_r" style="rounded=1;fillColor=#ADD8E6;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="50" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Encoders -->
+        <mxCell id="textenc" value="Text Encoder E_t" style="rounded=1;fillColor=#90EE90;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="150" y="130" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="controlnet" value="ControlNet Encoder E_ControlNet" style="rounded=1;fillColor=#FFA500;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="130" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="vaeenc" value="VAE Encoder E_VAE" style="rounded=1;fillColor=#FFA500;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="200" width="140" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- UNet -->
+        <mxCell id="unet" value="Diffusion Model (UNet Denoiser ε_θ)" style="rounded=1;fillColor=#D8BFD8;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="200" y="280" width="300" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- VAE Decoder -->
+        <mxCell id="vaedec" value="VAE Decoder D_VAE" style="rounded=1;fillColor=#FF9999;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="250" y="380" width="200" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Output -->
+        <mxCell id="output" value="Generated Scene I_gen" style="rounded=1;fillColor=#FFFF99;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="250" y="460" width="200" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Arrows -->
+        <mxCell id="a1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="prompt" target="textenc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="refimg" target="controlnet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="refimg" target="vaeenc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="textenc" target="unet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="controlnet" target="unet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a6" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="vaeenc" target="unet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a7" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="unet" target="vaedec" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a8" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="vaedec" target="output" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

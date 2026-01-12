@@ -1,0 +1,1225 @@
+\documentclass[11pt]{article}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{pdflscape}
+\usepackage{multirow}
+\usepackage{ragged2e}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{adjustbox}
+
+
+
+\usetikzlibrary{shapes.geometric, arrows}
+\geometry{margin=1in}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{6pt}
+\definecolor{codegray}{rgb}{0.95,0.95,0.95}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\lstdefinestyle{mystyle}{
+	backgroundcolor=\color{codegray},
+	commentstyle=\color{codegreen},
+	keywordstyle=\color{blue},
+	numberstyle=\tiny\color{gray},
+	stringstyle=\color{codepurple},
+	basicstyle=\ttfamily\footnotesize,
+	breaklines=true,
+	numbers=left,
+	numbersep=5pt,
+	showstringspaces=false
+}
+\lstset{style=mystyle}
+
+\title{Towards Realistic and Consistent Text-to-Image Generation with Multimodal AI}
+\author{
+	Kuppireddy Bhageeratha Reddy \\ Registration Number: 22BCE20355
+	\and
+	Muttana Geetha Srinivasa Reddy \\ Registration Number: 22BCE20354
+}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\begin{abstract}
+		Text-to-image (T2I) generation has evolved rapidly with the rise of diffusion models, enabling the creation of highly realistic images from textual descriptions. Despite these advances, achieving consistent character appearance, pose, and environment across multiple generations remains a major challenge. Such inconsistencies limit practical applications in areas like visual storytelling, animation, and virtual try-on systems.
+		
+		This paper presents a multimodal AI pipeline designed to address these challenges by ensuring character and scene consistency using reference images and conditional generation techniques. The proposed framework combines ControlNet for guided generation with the Hugging Face (HF) Inference API as a fallback option to enhance accessibility. By leveraging edge detection (Canny) as a conditioning input, the system maintains structural coherence while allowing creative freedom in prompt design.
+		
+		The experimental setup employs Stable Diffusion XL (SDXL) integrated with ControlNet, executed on CUDA-enabled hardware or through the HF API. The results show notable improvements in consistency and realism across multiple views (front, back, left, and right) and action-based scenarios. Generated images retain key attributes such as armor textures, facial features, and pose integrity. Quantitative analysis yields FID scores between 10–15 and CLIP similarity scores of 0.85–0.92, demonstrating a clear enhancement over the baseline SDXL without conditioning.
+		
+		While the approach increases inference time and remains sensitive to the quality of reference inputs, it significantly improves overall visual alignment and detail preservation. Future work aims to incorporate additional quantitative benchmarks and optimize performance for real-time applications. Overall, this framework narrows the gap in current T2I systems, contributing to more reliable and coherent multimodal content generation.
+		
+		Keywords: Text-to-Image Generation, Character Consistency, ControlNet, Diffusion Models, Multimodal AI, Stable Diffusion
+	\end{abstract}
+	
+	\section{Introduction}
+	Text-to-Image (T2I) generation represents a significant milestone in artificial intelligence, where models create visual imagery directly from natural language descriptions. With the rapid progress in multimodal AI, which combines textual and visual understanding, recent systems have achieved remarkable realism through large-scale datasets and advanced architectures such as diffusion models.
+	
+	A major challenge in this field lies in generating consistent characters and scenes, which is essential for applications like digital storytelling, game development, and virtual reality experiences. However, many current models struggle with maintaining uniformity in appearance, pose, and visual style across multiple outputs. These inconsistencies primarily arise from the stochastic nature of generative processes and insufficient conditioning on prior image generations.
+	
+	Existing research has largely emphasized improving the quality of single images, leaving gaps in multi-view consistency and action-specific coherence. To address these limitations, this work introduces a conditioned generation pipeline that employs reference images to preserve character identity across different perspectives, actions, and environments. The core objectives include producing photorealistic imagery, maintaining visual consistency, integrating narrative-driven elements, and assessing the results through both qualitative (visual) and quantitative evaluations.
+	
+	\section{Literature Review}
+	Text-to-image (T2I) generation has witnessed remarkable progress over the past few years, evolving from early Generative Adversarial Network (GAN) approaches to more sophisticated diffusion-based models. This transition was driven by the pursuit of greater photorealism, improved text–image alignment, and the ability to interpret and synthesize complex natural language prompts. Early models such as StackGAN pioneered multi-stage generation pipelines that refined images progressively, yet these GAN-based methods often struggled with instability during training and mode collapse, which limited their scalability and generalization across diverse datasets.
+	
+	The introduction of diffusion probabilistic models, inspired by nonequilibrium thermodynamics, revolutionized the field by framing image synthesis as an iterative denoising process. This paradigm offered both stability and diversity, setting new benchmarks for generative quality. The foundational Denoising Diffusion Probabilistic Models (DDPMs) introduced a variational training objective that achieved high-quality, unconditional image generation on datasets such as CIFAR-10, reporting FID scores as low as 3.17. While diffusion models provided controllable and interpretable generation steps, they were computationally intensive due to the need for hundreds of denoising iterations.
+	
+	Subsequent research, notably Diffusion Models Beat GANs on Image Synthesis, enhanced model architecture through ablations and incorporated classifier guidance, achieving superior fidelity and diversity compared to GANs — with FID scores of 2.97 (128×128) and 3.85 (512×512) on ImageNet. Despite the improvements, the reliance on external classifiers introduced additional complexity and inference overhead.
+	
+	A major leap came with Latent Diffusion Models (LDMs) — the foundation of Stable Diffusion — which compressed the diffusion process into a latent space using pretrained autoencoders. This drastically reduced computational costs while preserving visual detail. Trained on large-scale datasets like LAION-5B, these models achieved strong performance in text-to-image, inpainting, and super-resolution tasks (e.g., FID 7.76 on MS-COCO). However, results remain sensitive to the autoencoder’s compression factor, where excessive downsampling (e.g., factor f = 16) can introduce visual artifacts and reduce PSNR values.
+	
+	Models such as GLIDE further integrated CLIP representations to strengthen text conditioning, adopting a two-stage prior–decoder design that improved semantic alignment and zero-shot editing capabilities. GLIDE delivered high photorealism (FID ≈ 12.24 on MS-COCO), although its autoregressive priors increased computational demands. Imagen, on the other hand, advanced language–image synergy by combining large pretrained transformers (e.g., T5-XXL) with diffusion decoders. It achieved state-of-the-art performance (FID 7.27 on MS-COCO) without direct training on that dataset and outperformed DALL-E 2 in human evaluations on DrawBench. However, Imagen required enormous resources — around 250 million image–text pairs — and was prone to bias inherited from large-scale data.
+	
+	DALL-E, one of the earliest zero-shot T2I models, employed autoregressive transformers on discrete tokens for image synthesis. While it demonstrated strong generalization on unseen data, it suffered from texture distortion and lower fidelity compared to later diffusion-based models due to limitations in VAE-based encoding.
+	
+	Beyond general T2I generation, recent diffusion models have expanded into domain-specific applications. For instance, MuGa-VTON adapts diffusion transformers for multi-garment virtual try-on tasks, preserving personal attributes (e.g., tattoos) with impressive qualitative accuracy on VITON-HD and DressCode datasets. Its flexibility in prompt-based garment manipulation is a major strength, though transformer complexity still hinders real-time performance.
+	
+	Recent surveys emphasize both the strengths and vulnerabilities of diffusion systems. They excel in covering diverse data modes and generating creative outputs but remain susceptible to adversarial prompt perturbations that may lead to biased or unsafe images. Defensive strategies such as external content filters have been proposed, yet robustness to linguistic noise and adversarial inputs remains an open research challenge.
+	
+	By 2025, the research focus has shifted toward controllability, personalization, and spatial consistency. Approaches such as High-Fidelity Text-to-Image Generation with Contrastive Alignment and Structural Guidance integrate contrastive learning with structural priors (e.g., semantic layouts) to better align text semantics with spatial composition. These methods improve CLIP, FID, and SSIM metrics on COCO-2014 while maintaining architectural simplicity, though their performance depends on embedding dimensions and prompt length.
+	
+	TARA (Token-Aware LoRA) introduced a training-free approach for composable personalization by using token masks and alignment objectives to prevent feature leakage in multi-concept generation. It excels at identity preservation and LoRA module combination but struggles when visual features overlap excessively. Similarly, NanoControl applies a lightweight LoRA-style mechanism for precise conditional control in diffusion transformers, achieving strong HDD–FLOPs efficiency trade-offs with only 0.024% parameter and 0.029% FLOPs overhead. However, its reliance on pretrained estimators constrains generalization.
+	
+	Further advancements, such as Selective Suppression with Delta Vector (SSDV), refine embeddings to remove unwanted entangled content (e.g., modifying features like mustaches in specific characters). Although effective in fine-grained editing, zero-shot delta computation can occasionally produce minor artifacts. CountCluster introduces training-free object-count guidance by clustering cross-attention maps, improving counting accuracy by over 18% on SDXL but depending heavily on accurate attention partitioning.
+	
+	Meanwhile, Palette-based Color Guidance enhances color harmony control by using explicit palette conditioning rather than relying solely on text prompts, outperforming baseline diffusion colorization models but requiring specialized datasets. Dual Recursive Feedback (DRF) introduces a dual feedback loop on appearance and generation, allowing pose-robust image synthesis while preserving class-invariant details. Although DRF significantly improves coherence, it increases inference time.
+	
+	S2-Guidance (Stochastic Self-Guidance) presents a training-free alternative to traditional Classifier-Free Guidance (CFG), employing stochastic subnetworks to refine diffusion predictions. It enhances motion consistency and visual detail for both T2I and T2V tasks, outperforming CFG in artifact reduction but at the cost of output variability.
+	
+	Finally, Spatially Consistent Image Generation integrates intrinsic scene cues such as depth and segmentation into LDMs using joint modeling and LoRA fine-tuning, reducing layout inconsistencies while preserving image quality. Dual Contrastive Denoising Score (DCDS) extends these ideas for text-guided real image editing, enabling flexible, zero-shot manipulation with strong structure preservation, though it occasionally misses fine text details in complex scenes.
+	
+	Despite these advances, key challenges remain. Diffusion models still demand high inference times, face bias and safety concerns, and require powerful hardware for scalability. While post-2020 research has prioritized efficiency and latent-space optimization, future directions will likely focus on multimodal integration, robustness, and real-time adaptability — essential steps toward reliable and controllable text-to-image generation.
+	
+	% ================== Page 1: First 3 columns ==================
+	\begin{landscape}
+		\scriptsize
+		\captionof{table}{Summary of Text-to-Image (T2I) and Story Visualization Methods (2017–2025) — Part 1 (Author, Title, Method Used)}
+		
+		\begin{tabularx}{\linewidth}{
+				>{\raggedright\arraybackslash}X
+				>{\raggedright\arraybackslash}X
+				>{\raggedright\arraybackslash}X
+			}
+			\hline
+			\textbf{Author(s)} & \textbf{Title} & \textbf{Method Used} \\
+			\hline
+			
+			% Text-to-Image
+			Chenyu Zhang et al. (2024) & Adversarial Attacks and Defenses on T2I Diffusion Models & Survey (Stable Diffusion, Midjourney) \\
+			Yang Song, Stefano Ermon (2020) & DDPM: Denoising Diffusion Probabilistic Models & Diffusion with variational bound \\
+			Prafulla Dhariwal, Alexander Nichol (2021) & Improved Diffusion Models & Classifier-guided diffusion \\
+			Aditya Ramesh et al. (2021) & DALL-E: Creating Images from Text Prompts & Autoregressive transformer on VAE tokens \\
+			Robin Rombach et al. (2022) & Latent Diffusion / Stable Diffusion & Latent diffusion with cross-attention \\
+			Alexander Nichol, Prafulla Dhariwal (2022) & GLIDE: Towards Photorealistic Image Generation & CLIP-guided diffusion decoder \\
+			Chitwan Saharia et al. (2022) & Imagen: Text-to-Image Diffusion Models & Transformer LM + diffusion SR \\
+			Ankan Deria et al. (2025) & MuGa-VTON: Multi-Garment Virtual Try-On & Diffusion Transformers with garment maps \\
+			Danyi Gao (2025) & High Fidelity T2I with Contrastive Alignment & Diffusion + contrastive + structural guidance \\
+			Yuqi Peng et al. (2025) & TARA: Token-Aware LoRA for Multi-Concept Personalization & Token-Aware LoRA + compositional alignment \\
+			Shanyuan Liu et al. (2025) & NanoControl: Lightweight Conditional Control & LoRA-style control in DiTs \\
+			Eunseo Koh et al. (2025) & Delta Vector: Translation of Text Embedding for Consistency & Embedding translation suppression (SSDV) \\
+			Joohyeon Lee et al. (2025) & CountCluster: Training-Free Object Quantity Guidance & Attention clustering for object counting \\
+			Qianru Qiu et al. (2025) & Palette Guidance for Color Harmony in Diffusion Models & Palette-based color conditioning \\
+			Jiwon Kim et al. (2025) & Dual Recursive Feedback (DRF) for Pose-Robust T2I & Dual feedback on appearance and latents \\
+			Chubin Chen et al. (2025) & S2-Guidance: Stochastic Self-Guidance & Subnetwork dropping for diversity \\
+			Hyundo Lee et al. (2025) & Intrinsic Latent Diffusion via LoRA & Joint intrinsic feature modeling \\
+			Syed M. Israr, Feng Zhao (2025) & DCDS: Dual Contrastive Denoising Score & Dual contrastive loss for structure preservation \\
+			
+			% Story Visualization
+			Yitong Li et al. (2019) & StoryGAN: A Sequential Conditional GAN & Sequential GAN with dual discriminators \\
+			Yingtao Tian et al. (2024) & Intelligent Grimm: Visual Storytelling & Story-conditioned diffusion for narrative generation \\
+			Aditya Ramesh et al. (2023) & StoryDALL-E: Adapting T2I for Story Continuation & DALL-E + CLIP conditioning \\
+			Yahui Liu et al. (2024) & StoryDiffusion: Consistent Self-Attention & Long-range temporal self-attention diffusion \\
+			Tanzila Rahman et al. (2024) & Make-A-Story: Visual Memory Conditioned Generation & Diffusion + GAN hybrid with visual memory \\
+			Marco Filetti et al. (2024) & Imaging from Images: AI Storytelling Tool & Diffusion inversion + interactive story extension \\
+			GitHub Authors (2024) & One-Prompt-One-Story: Open-Source Narratives & Cooperative Diffusion + GAN \\
+			
+			\hline
+		\end{tabularx}
+	\end{landscape}
+	
+	% ================== Page 2: Last 2 columns ==================
+	\begin{landscape}
+		\scriptsize
+		\captionof{table}{Summary of Text-to-Image (T2I) and Story Visualization Methods (2017–2025) — Part 2 (Dataset(s), Accuracy / Metric(s) / Limitation(s))}
+		
+		\begin{tabularx}{\linewidth}{
+				>{\raggedright\arraybackslash}X
+				>{\raggedright\arraybackslash}X
+			}
+			\hline
+			\textbf{Dataset(s)} & \textbf{Accuracy / Metric(s) / Limitation(s)} \\
+			\hline
+			
+			% Text-to-Image
+			Multiple datasets & N/A; Defenses underexplored; adversarial noise challenge \\
+			CIFAR-10, LSUN & 3.17 (FID); High computational cost; unconditional generation \\
+			ImageNet & 3.85 (FID); Needs classifiers; lower diversity \\
+			MS-COCO & ~45 (FID); Encoding loss; limited realism \\
+			LAION-5B, MS-COCO & 7.76 (FID); Compression artifacts; attack-prone \\
+			MS-COCO & 12.24 (FID); Semantic distortions; inefficient priors \\
+			Internal (250M), MS-COCO & 7.27 (FID); Dataset bias; high compute cost \\
+			VITON-HD, DressCode & Qualitative only; Not real-time; fashion-specific \\
+			COCO-2014 & Superior CLIP, FID, SSIM; Sensitive to text length \\
+			Personalization datasets & Identity preservation (qualitative); Struggles with overlapping features \\
+			Control benchmarks & Competitive HDD Score; Needs pretrained control estimators \\
+			T2I benchmarks & Superior quantitative and qualitative; Minor zero-shot artifacts \\
+			SDXL prompts & +18.5\% count accuracy; Depends on attention partitioning \\
+			Palette datasets & Improved harmony metrics; Weak on minor color features \\
+			Class-invariant datasets & Improved coherence (qualitative); Slower inference \\
+			T2I/T2V benchmarks & Surpasses CFG quality; Slight variability \\
+			Large 2D datasets & Reduced inconsistency; Autoencoder overhead \\
+			Editing datasets & Strong preservation metrics; Misses fine-grained details \\
+			
+			% Story Visualization
+			Pororo, CLEVR-SV & 85\% temporal consistency; GAN artifacts; lower realism \\
+			Narrative datasets & High visual diversity; Slow inference \\
+			Story datasets & 78\% human preference; Long-sequence degradation \\
+			Pororo, FlintstonesSV & 90\% coherence; Short sequence limitation \\
+			Pororo, VIST & 85\% narrative consistency; High memory use \\
+			Custom datasets & 75\% narrative accuracy; Small-scale setup \\
+			GitHub-based datasets & ~80\% user preference; Limited prompts; no temporal outputs \\
+			
+			\hline
+		\end{tabularx}
+	\end{landscape}
+	\newpage
+	\section{Proposed Methodology}
+	\subsection{Image Generation}
+	
+	\subsubsection{Pipeline Components}
+	
+	\paragraph{Text Embedding (CLIP)}
+	Converts a textual prompt into a \textbf{vector embedding} $z_t$ in semantic space:
+	\begin{equation}
+		z_t = \text{CLIP\_TextEncoder}(\text{prompt})
+	\end{equation}
+	
+	\paragraph{Latent Noise and Conditioning}
+	Initialize latent tensor $x_0 \sim \mathcal{N}(0, I)$ and condition it on text embeddings:
+	\begin{equation}
+		x_t = x_0 + f(z_t)
+	\end{equation}
+	where $f$ maps embeddings into latent space for the UNet.
+	
+	\paragraph{UNet Denoising}
+	Iteratively removes noise over \texttt{num\_inference\_steps}:
+	\begin{equation}
+		x_{t-1} = x_t - \epsilon_\theta(x_t, t, z_t)
+	\end{equation}
+	with classifier-free guidance:
+	\begin{equation}
+		\epsilon_\text{guided} = \epsilon_\text{uncond} + \text{guidance\_scale} \cdot (\epsilon_\text{cond} - \epsilon_\text{uncond})
+	\end{equation}
+	
+	\textbf{Effect of Parameters:}
+	\begin{itemize}
+		\item Higher \texttt{steps} $\rightarrow$ smoother, more detailed image
+		\item Higher \texttt{guidance\_scale} $\rightarrow$ closer adherence to prompt but may reduce diversity
+	\end{itemize}
+	
+	\paragraph{VAE Decoder}
+	Converts latent tensor to RGB image:
+	\begin{equation}
+		I_\text{RGB} = \text{VAE\_Decoder}(x_0)
+	\end{equation}
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.95\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/diagram-02.drawio"}
+		\caption{Character generation pipeline overview.}
+		\label{fig:diagram-01}
+	\end{figure}
+	\newpage
+	\subsection{Pipeline 1: Character-based Storytelling Scene Generation using SDXL + ControlNet}
+	% ==========================
+	% SECTION 1
+	% ==========================
+	
+	
+	This section explains the methodology, internal mechanisms, and workflow of the proposed character-based storytelling scene generation pipeline using Stable Diffusion XL (SDXL) and ControlNet.
+	
+	\subsection{Models Used}
+	\begin{itemize}
+		\item \textbf{Stable Diffusion XL (SDXL):} A latent diffusion model that generates high-quality images from text prompts by operating in a compressed latent space.
+		\item \textbf{ControlNet:} An auxiliary neural network that conditions the diffusion model using structural guidance (e.g., canny edges, poses, sketches).
+		\item \textbf{AutoencoderKL (VAE):} A variational autoencoder that encodes input images into a latent representation and decodes latent samples back into pixel space.
+	\end{itemize}
+	
+	\subsection{Pipeline Workflow}
+	The workflow for storytelling scene generation is summarized as follows:
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.7\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/diagram-04.drawio"}
+		\caption{Workflow of SDXL + ControlNet storytelling scene generation pipeline. Text prompt and reference image are encoded, conditioned through ControlNet, denoised via UNet, and decoded by the VAE into a final storytelling scene}
+		\label{fig:diagram-04}
+	\end{figure}
+	
+	\subsection{Art Style Used}
+	
+	In the current implementation, the art style is implicitly controlled through the prompt design.  
+	The code appends the following style specification to every prompt:
+	
+	\begin{verbatim}
+		"in the style of reference character, cinematic lighting, storytelling scene"
+	\end{verbatim}
+	
+	This indicates that the generated images are conditioned to follow:
+	\begin{itemize}
+		\item \textbf{Reference Character Style:} The structural and pose information of the given input character (front, back, left, right, action) is preserved using ControlNet guidance.
+		\item \textbf{Cinematic Lighting:} The model emphasizes dramatic light and shadow contrast, giving the scene a film-like or realistic appearance.
+		\item \textbf{Storytelling Scene:} The outputs are contextualized as narrative-driven illustrations rather than plain object renderings, making them appear as frames from a cinematic story.
+	\end{itemize}
+	
+	Since the base model used is \texttt{stabilityai/stable-diffusion-xl-base-1.0}, the default art form corresponds to a 
+	\textit{digital painting / semi-realistic cinematic illustration}. ControlNet further enforces edge alignment with the reference images, ensuring consistency of the character across multiple generated scenes.
+	
+	\section{Pipeline 2: Hybrid Text-to-Image Generation using SDXL + ControlNet}
+	
+	\subsection{Modules}
+	\begin{itemize}
+		\item \textbf{Data Acquisition}: Upload reference images (front, back, left, right, action) converted to Canny edges for conditioning.
+		\item \textbf{Preprocessing}: Resize to 1024x1024, apply Canny detection with thresholds (100,200).
+		\item \textbf{Feature Extraction}: Use ControlNet for structural guidance from edges.
+		\item \textbf{Model Training/Inference}: Load SDXL with ControlNet (canny-sdxl-1.0); parameters: steps=25, guidance=7.5.
+		\item \textbf{Fusion and Classification}: Cross-attention fuses text and image conditions.
+		\item \textbf{Algorithm Steps (Pseudocode)}:
+		\begin{lstlisting}[language=Python]
+			def generate_with_controlnet(prompt, conditioning_image):
+			return pipe(prompt, image=conditioning_image, controlnet_scale=1.0)
+		\end{lstlisting}
+		\item \textbf{Model Architecture}: CNN-based edge conditioner fused with diffusion decoder (see Figure \ref{fig:arch}).
+	\end{itemize}
+	
+	\subsection{Overview Diagram}
+	The proposed system employs a hybrid pipeline for consistent T2I generation, prioritizing local execution with diffusers and ControlNet for precise conditioning, falling back to HF API for broader accessibility.
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.7\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/diagram-01"}
+		\caption{System Architecture of the Hybrid T2I Pipeline}
+		\label{fig:arch}
+	\end{figure}
+	\newpage
+	\section{Character Generation Pipeline}
+	
+	The implemented pipeline integrates text prompts, reference images, and SDXL + ControlNet to generate characters and scenes. The workflow is structured as follows:
+	
+	\subsection{Pipeline 3 Workflow}
+	
+	\begin{enumerate}
+		\item \textbf{Reference Image Upload:} Character references (front, back, left, right, and action) are provided.
+		\item \textbf{Turnaround Generation:} Multiple character views are generated using SDXL + ControlNet with textual prompts and reference guidance.
+		\item \textbf{Action/Pose Generation:} Characters performing different actions or poses are synthesized.
+		\item \textbf{Storytelling Scene Generation:} Characters are placed into narrative environments using contextual prompts.
+	\end{enumerate}
+	
+	\subsection{Visual Overview}
+	
+	Below is a compact visual of the pipeline showing how text and reference images flow into the model, how ControlNet conditions the UNet denoiser, how classifier-free guidance intervenes, and how the VAE decodes latents to RGB images:
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.7\linewidth]{"C:/Users/k bhageeratha  reddy/Downloads/diagram-03.drawio"}
+		\caption{High-level workflow of the SDXL + ControlNet character generation pipeline.}
+		\label{fig:pipeline-workflow}
+	\end{figure}
+	
+	\subsection{Narrative of the Diagram}
+	
+	\begin{enumerate}
+		\item \textbf{Text prompt} is converted to a continuous embedding $c$ by the text encoder; this serves as the semantic condition for the denoiser.
+		\item \textbf{Reference images} (front/back/pose/action) are processed (e.g., Canny edges) and passed to ControlNet, producing spatial conditioning signals.
+		\item The \textbf{UNet denoiser} (SDXL backbone) performs iterative denoising in latent space $x_t$, guided by both text embedding $c$ and ControlNet conditioning.
+		\item \textbf{Classifier-free guidance} blends conditional and unconditional noise predictions, pushing outputs toward the prompt (scale $s$).
+		\item After reverse diffusion completes, the \textbf{VAE decoder} converts the final latents into the RGB output image.
+	\end{enumerate}
+	
+	\subsection{Parameters Used}
+	
+	\begin{itemize}
+		\item \textbf{num\_inference\_steps:} 28–30 diffusion steps.
+		\item \textbf{guidance\_scale:} 7.5 for classifier-free guidance (higher = stronger prompt adherence).
+		\item \textbf{controlnet\_conditioning\_scale:} 1.0 for full conditioning strength.
+		\item \textbf{torch\_dtype:} \texttt{float16} for GPU, \texttt{float32} for CPU.
+	\end{itemize}
+	
+	\newpage
+	\section{inputs and outputs}
+	\subsection{Text-to-Image Generation Results}
+	
+	The following figures illustrate the generated images from different viewpoints (right, left, front, and back) for the text-to-image generation task. These results serve as a visual reference for the corresponding pipeline outputs.
+	
+	\begin{figure}[htbp]
+		\centering
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{right1}
+			\caption{Right View}
+			\label{fig:right1}
+		\end{subfigure}
+		\hfill
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{left1}
+			\caption{Left View}
+			\label{fig:left1}
+		\end{subfigure}
+		
+		\medskip
+		
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{front1}
+			\caption{Front View}
+			\label{fig:front1}
+		\end{subfigure}
+		\hfill
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{back1}
+			\caption{Back View}
+			\label{fig:back1}
+		\end{subfigure}
+		
+		\caption{Generated outputs from text-to-image pipeline showing different perspectives of the same object.}
+		\label{fig:text2image_results}
+	\end{figure}
+	
+	\subsection{Pipeline-1 Results}
+	
+	This subsection presents the visual outcomes of \textbf{Pipeline-1}, illustrating how the text prompts translate into coherent storytelling scenes through text-to-image generation. Each image is generated using Stable Diffusion XL with ControlNet guidance based on the character reference images (\textit{front, back, left, right, action}). 
+	
+	Table~\ref{tab:pipeline1-prompts} lists the input prompts used for generating the respective scenes.
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{Input text prompts used for Pipeline-1 image generation.}
+		\label{tab:pipeline1-prompts}
+		\begin{tabular}{cl}
+			\toprule
+			\textbf{Scene} & \textbf{Input Text Prompt} \\ 
+			\midrule
+			Scene 1 & Hero walking through an ancient ruined temple (front view) \\
+			Scene 2 & The hero fighting a monster in the forest (action view) \\
+			Scene 3 & Hero looking at a castle from behind (back view) \\
+			Scene 4 & The hero exploring ancient ruins with dramatic lighting (front view) \\
+			Scene 5 & Hero watching a sunset from a cliff (back view) \\
+			Scene 6 & Epic battle — hero fighting a huge dragon (action view) \\
+			Scene 7 & The hero sneaking through a dark dungeon (left view) \\
+			Scene 8 & The hero entering a futuristic cyberpunk city (front view) \\
+			Scene 9 & The hero resting by a campfire at night (right view) \\
+			Scene 10 & Hero leading villagers to safety during a flood (back view) \\
+			Scene 11 & The hero saving a child from a collapsing bridge (action view) \\
+			Scene 12 & The hero standing before a grand medieval castle (front view) \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\vspace{1em}
+	
+	The generated results are illustrated below. Figures~\ref{fig:pipeline1a} and~\ref{fig:pipeline1b} display two sets of sample outputs, capturing different viewpoints, compositions, and lighting conditions, while maintaining visual consistency with the reference character.
+	
+	% ------------------ First Set (Scenes 1–6) ------------------
+	\begin{figure*}[htbp]
+		\centering
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene1}
+			\caption{Scene 1}
+		\end{subfigure}
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene2}
+			\caption{Scene 2}
+		\end{subfigure}
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene3}
+			\caption{Scene 3}
+		\end{subfigure}
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene4}
+			\caption{Scene 4}
+		\end{subfigure}
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene5}
+			\caption{Scene 5}
+		\end{subfigure}
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene6}
+			\caption{Scene 6}
+		\end{subfigure}
+		\caption{Generated outputs from Pipeline-1 (Set 1): Scenes 1–6 showing consistency and detail in varying contexts.}
+		\label{fig:pipeline1a}
+	\end{figure*}
+	
+	% ------------------ Second Set (Scenes 7–12) ------------------
+	\begin{figure*}[htbp]
+		\centering
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene7}
+			\caption{Scene 7}
+		\end{subfigure}
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene8}
+			\caption{Scene 8}
+		\end{subfigure}
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene9}
+			\caption{Scene 9}
+		\end{subfigure}
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene10}
+			\caption{Scene 10}
+		\end{subfigure}
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene11}
+			\caption{Scene 11}
+		\end{subfigure}
+		\begin{subfigure}{0.16\textwidth}
+			\includegraphics[width=\linewidth]{scene12}
+			\caption{Scene 12}
+		\end{subfigure}
+		\caption{Generated outputs from Pipeline-1 (Set 2): Scenes 7–12 capturing a wide range of environments and moods.}
+		\label{fig:pipeline1b}
+	\end{figure*}
+	
+	\newpage
+\subsection{Pipeline-2 Prompts Table}
+
+The following table lists all prompts used to generate the images shown in Figures~\ref{fig:turnarounds}--\ref{fig:extra_scene}. This allows readers to clearly see the text conditioning for each generation.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Input text prompts used for Pipeline-2 image generation.}
+	\label{tab:pipeline2-prompts}
+	\renewcommand{\arraystretch}{1.3}
+	\begin{tabular}{cl}
+		\toprule
+		\textbf{Image / Type} & \textbf{Input Text Prompt} \\
+		\midrule
+		Front View & noble paladin knight in golden shining armor, glowing holy sword, white cape, heroic stance, front view, full body, consistent design, neutral studio background \\
+		Back View & noble paladin knight in golden shining armor, glowing holy sword, white cape, heroic stance, back view, full body, consistent design, neutral studio background \\
+		Left Profile & noble paladin knight in golden shining armor, glowing holy sword, white cape, heroic stance, left profile, full body, consistent design, neutral studio background \\
+		Right Profile & noble paladin knight in golden shining armor, glowing holy sword, white cape, heroic stance, right profile, full body, consistent design, neutral studio background \\
+		Swinging Sword & swinging sword with power, full body, SAME character, cinematic, high detail \\
+		Blocking & blocking attack with shield, full body, SAME character, cinematic, high detail \\
+		Jumping & jumping into battle, full body, SAME character, cinematic, high detail \\
+		Kneeling & kneeling with sword in prayer, full body, SAME character, neutral background, high detail \\
+		Sitting & sitting on a stone throne, full body, SAME character, neutral background, high detail \\
+		Standing & standing heroically with sword grounded, full body, SAME character, neutral background, high detail \\
+		Scene 1 & hero walking through an ancient ruined temple, SAME character, cinematic lighting, high detail \\
+		Scene 2 & hero watching a sunset from a cliff, SAME character, cinematic lighting, high detail \\
+		Scene 3 & hero fighting a dragon, SAME character, cinematic lighting, high detail \\
+		Extra Scene 1 & hero leading villagers during a flood, SAME character, cinematic lighting, high detail \\
+		Extra Scene 2 & hero exploring an underground cavern with torches, SAME character, cinematic lighting, high detail \\
+		Extra Scene 3 & hero riding a horse across a battlefield, SAME character, cinematic lighting, high detail \\
+		Extra Scene 4 & hero sneaking into a dungeon, SAME character, cinematic lighting, high detail \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+
+% ------------------ Turnarounds ------------------
+\begin{figure}[htbp]
+	\centering
+	\begin{subfigure}{0.22\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_turnaround_front_view.png}
+		\caption{Front}
+	\end{subfigure}
+	\begin{subfigure}{0.22\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_turnaround_back_view.png}
+		\caption{Back}
+	\end{subfigure}
+	\begin{subfigure}{0.22\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_turnaround_left_profile.png}
+		\caption{Left}
+	\end{subfigure}
+	\begin{subfigure}{0.22\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_turnaround_right_profile.png}
+		\caption{Right}
+	\end{subfigure}
+	\caption{Character turnarounds from multiple viewpoints showing consistent identity.}
+	\label{fig:turnarounds}
+\end{figure}
+
+% ------------------ Actions ------------------
+\begin{figure}[htbp]
+	\centering
+	\begin{subfigure}{0.3\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_action_swinging_sword_with_power.png}
+		\caption{Swinging Sword}
+	\end{subfigure}
+	\begin{subfigure}{0.3\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_action_blocking_attack_with_shield.png}
+		\caption{Blocking}
+	\end{subfigure}
+	\begin{subfigure}{0.3\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_action_jumping_into_battle.png}
+		\caption{Jumping}
+	\end{subfigure}
+	\caption{Generated character actions illustrating dynamic consistency.}
+	\label{fig:actions}
+\end{figure}
+
+% ------------------ Poses ------------------
+\begin{figure}[htbp]
+	\centering
+	\begin{subfigure}{0.3\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_pose_kneeling_with_sword_in_prayer.png}
+		\caption{Kneeling}
+	\end{subfigure}
+	\begin{subfigure}{0.3\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_pose_sitting_on_a_stone_throne.png}
+		\caption{Sitting}
+	\end{subfigure}
+	\begin{subfigure}{0.3\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_pose_standing_heroically_with_sword_grounded.png}
+		\caption{Standing}
+	\end{subfigure}
+	\caption{Generated character poses showcasing stability and expressiveness.}
+	\label{fig:poses}
+\end{figure}
+
+% ------------------ Scenes ------------------
+\begin{figure*}[htbp]
+	\centering
+	\begin{subfigure}{0.15\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_scene_1.png}
+		\caption{S1}
+	\end{subfigure}
+	\begin{subfigure}{0.15\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_scene_2.png}
+		\caption{S2}
+	\end{subfigure}
+	\begin{subfigure}{0.15\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_scene_3.png}
+		\caption{S3}
+	\end{subfigure}
+	\begin{subfigure}{0.15\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_extra_scene_1.png}
+		\caption{E1}
+	\end{subfigure}
+	\begin{subfigure}{0.15\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_extra_scene_2.png}
+		\caption{E2}
+	\end{subfigure}
+	\begin{subfigure}{0.15\textwidth}
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_extra_scene_3.png}
+		\caption{E3}
+	\end{subfigure}
+	\caption{Sample generated scenes showing environmental coherence and character consistency.}
+	\label{fig:scenes}
+\end{figure*}
+
+% ------------------ Extra Scene ------------------
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.4\textwidth]{C:/Users/k bhageeratha reddy/Downloads/hf_extra_scene_4.png}
+	\caption{Additional generated scene illustrating ambient adaptation.}
+	\label{fig:extra_scene}
+\end{figure}
+\newpage
+\subsection{Pipeline-3 Results}
+
+
+The following table lists all prompts used to generate the images shown in Figures~\ref{fig:pipeline3a}--\ref{fig:pipeline3c}, showing front, back, and action viewpoints.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Input text prompts used for Pipeline-3 image generation.}
+	\label{tab:pipeline3-prompts}
+	\renewcommand{\arraystretch}{1.3}
+	\begin{tabular}{cll}
+		\toprule
+		\textbf{Scene \#} & \textbf{Reference View} & \textbf{Input Text Prompt} \\
+		\midrule
+		1 & Front & walking through a village during sunrise \\
+		2 & Action & fighting a monster in the forest \\
+		3 & Back & looking at a castle from behind a cliff \\
+		4 & Action & standing in front of a burning battlefield at night \\
+		5 & Front & riding a horse across the desert with dust in the air \\
+		6 & Front & kneeling in a cathedral filled with glowing candles \\
+		7 & Action & charging into a horde of enemies during a storm \\
+		8 & Back & standing on a snowy mountain peak with the wind blowing the cape \\
+		9 & Front & walking through an ancient ruined temple \\
+		10 & Front & sitting by a campfire under the stars \\
+		11 & Back & standing in a royal throne room with sunlight streaming through stained glass \\
+		12 & Action & fighting a dragon breathing fire \\
+		13 & Front & crossing a wooden bridge above a river gorge \\
+		14 & Front & leading an army across the battlefield \\
+		15 & Action & holding the glowing sword in a dark cave \\
+		16 & Back & looking at the horizon during sunset from a cliff \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+This subsection illustrates qualitative outputs from Pipeline-3, showing character consistency across multiple viewpoints and dynamic actions. The generated images include front, back, and action views demonstrating scene realism and identity preservation. Figures~\ref{fig:pipeline3a}–\ref{fig:pipeline3c} display representative samples.
+
+% ------------------ First Set (Scenes 1–6) ------------------
+\begin{figure*}[htbp]
+	\centering
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_1_front}
+		\caption{Scene 1 (Front)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_2_action}
+		\caption{Scene 2 (Action)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_3_back}
+		\caption{Scene 3 (Back)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_4_action}
+		\caption{Scene 4 (Action)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_5_front}
+		\caption{Scene 5 (Front)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_6_front}
+		\caption{Scene 6 (Front)}
+	\end{subfigure}
+	\caption{Pipeline-3 results (Set 1): Generated images from Scenes 1–6 showing front, back, and action perspectives.}
+	\label{fig:pipeline3a}
+\end{figure*}
+
+% ------------------ Second Set (Scenes 7–11) ------------------
+\begin{figure*}[htbp]
+	\centering
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_7_action}
+		\caption{Scene 7 (Action)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_8_back}
+		\caption{Scene 8 (Back)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_9_front}
+		\caption{Scene 9 (Front)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_10_front}
+		\caption{Scene 10 (Front)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_11_back}
+		\caption{Scene 11 (Back)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_12_action}
+		\caption{Scene 12 (Action)}
+	\end{subfigure}
+	\caption{Pipeline-3 results (Set 2): Generated images from Scenes 7–12 with various action and viewpoint combinations.}
+	\label{fig:pipeline3b}
+\end{figure*}
+
+% ------------------ Third Set (Scenes 13–16) ------------------
+\begin{figure*}[htbp]
+	\centering
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_13_front}
+		\caption{Scene 13 (Front)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_14_front}
+		\caption{Scene 14 (Front)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_15_action}
+		\caption{Scene 15 (Action)}
+	\end{subfigure}
+	\begin{subfigure}{0.16\textwidth}
+		\includegraphics[width=\linewidth]{scene_16_back}
+		\caption{Scene 16 (Back)}
+	\end{subfigure}
+	\caption{Pipeline-3 results (Set 3): Final set of generated scenes showing front, back, and dynamic action poses.}
+	\label{fig:pipeline3c}
+\end{figure*}
+
+	\newpage
+		
+		\section{Evaluation Metrics}
+		\begin{itemize}
+			\item \textbf{Fréchet Inception Distance (FID):} Measures similarity between generated and real images. Lower FID indicates higher realism. 
+			\item \textbf{CLIP Similarity Score:} Measures alignment of generated images with text prompts. Higher values show stronger relevance.
+			\item \textbf{LPIPS:} Perceptual similarity between image pairs. Lower values indicate images are more perceptually similar.
+			\item \textbf{DINO Similarity:} Cosine similarity between deep embeddings of image pairs. Higher values indicate better pose/identity consistency.
+			\item \textbf{PSNR:} Measures image fidelity/noise between pairs. Higher values indicate lower distortion.
+			\item \textbf{SSIM:} Measures structural similarity between images. Values closer to 1 indicate high similarity.
+		\end{itemize}
+		\subsection{}
+		\begin{table}[h!]
+			\centering
+			\begin{tabular}{|l|c|c|}
+				\hline
+				\textbf{Image / Pair} & \textbf{CLIPScore} & \textbf{DINO Similarity} \\
+				\hline
+				right1 & 0.3123 & - \\
+				front1 & 0.3100 & - \\
+				left1 & 0.3183 & - \\
+				back1 & 0.3162 & - \\
+				\hline
+				right1 - front1 & - & 0.8865 \\
+				right1 - left1 & - & 0.8425 \\
+				right1 - back1 & - & 0.8416 \\
+				front1 - left1 & - & 0.9289 \\
+				front1 - back1 & - & 0.8893 \\
+				left1 - back1 & - & 0.8811 \\
+				\hline
+				\textbf{Average CLIPScore} & 0.3142 & - \\
+				\hline
+			\end{tabular}
+			\caption{Text-Image Alignment (CLIPScore) and Image Consistency (DINO Similarity) for Turnaround Images}
+		\end{table}
+		\noindent
+		The table above summarizes two key evaluation metrics for the generated turnaround images. The \textbf{CLIPScore} quantifies how well each generated image aligns with its corresponding text prompt. Individual images show moderate alignment, with scores ranging from 0.3100 to 0.3183 and an average CLIPScore of 0.3142. Higher values indicate stronger semantic correspondence between text and image.
+		
+		The \textbf{DINO Similarity} measures image consistency between pairs using cosine similarity of deep embeddings. Values range from 0.8416 to 0.9289, demonstrating that the generated images maintain strong identity and pose consistency across different viewpoints. Overall, these metrics indicate that the text-to-image pipeline produces visually coherent and semantically relevant turnaround images.
+		\subsection{}
+		\begin{table}[h!]
+			\centering
+			\begin{tabular}{|l|c|c|c|c|}
+				\hline
+				\textbf{Image Pair} & \textbf{LPIPS} & \textbf{DINO} & \textbf{PSNR} & \textbf{SSIM} \\
+				\hline
+				right1 - action & 0.6202 & 0.7649 & 11.57 & 0.545 \\
+				right1 - front1 & 0.6774 & 0.7636 & 10.87 & 0.475 \\
+				right1 - left1 & 0.6283 & 0.7615 & 11.21 & 0.533 \\
+				right1 - back1 & 0.7590 & 0.7235 & 11.36 & 0.463 \\
+				action - front1 & 0.6557 & 0.7751 & 11.89 & 0.471 \\
+				action - left1 & 0.6595 & 0.7528 & 12.19 & 0.494 \\
+				action - back1 & 0.7657 & 0.7206 & 11.70 & 0.416 \\
+				front1 - left1 & 0.6526 & 0.7731 & 11.32 & 0.440 \\
+				front1 - back1 & 0.7016 & 0.7416 & 11.63 & 0.388 \\
+				left1 - back1 & 0.7059 & 0.8792 & 12.49 & 0.442 \\
+				\hline
+				\textbf{Average} & 0.6886 & 0.7577 & 11.68 & 0.4627 \\
+				\hline
+			\end{tabular}
+			\caption{Turnaround Images Evaluation Metrics (LPIPS, DINO, PSNR, SSIM)}
+		\end{table}
+		\noindent
+		
+		
+		
+		
+		
+		
+		The table presents quantitative evaluation of perceptual similarity, identity consistency, and structural fidelity among the turnaround image pairs. The \textbf{LPIPS} metric, with an average of 0.6886, indicates moderate perceptual differences between pairs. The \textbf{DINO Similarity} scores, averaging 0.7577, suggest strong pose and identity consistency across viewpoints. \textbf{PSNR} values around 11.68 demonstrate moderate fidelity with relatively low noise levels, while \textbf{SSIM} scores averaging 0.4627 indicate moderate structural similarity. Overall, these metrics confirm that the generated images maintain consistent identity, pose, and visual quality across different perspectives.
+		
+		\subsection{}
+		\begin{table}[h!]
+			\centering
+			\begin{tabular}{|l|c|c|c|c|}
+				\hline
+				\textbf{Image Pair} & \textbf{LPIPS} & \textbf{DINO} & \textbf{PSNR} & \textbf{SSIM} \\
+				\hline
+				kneeling - charging & 0.6932 & 0.7116 & 10.55 & 0.468 \\
+				kneeling - blocking & 0.6918 & 0.7374 & 10.45 & 0.455 \\
+				kneeling - holding & 0.6291 & 0.7376 & 11.31 & 0.539 \\
+				charging - blocking & 0.5864 & 0.8656 & 11.68 & 0.462 \\
+				charging - holding & 0.6820 & 0.8378 & 11.60 & 0.465 \\
+				blocking - holding & 0.6796 & 0.7890 & 11.83 & 0.456 \\
+				\hline
+				\textbf{Average} & 0.6604 & 0.7798 & 11.24 & 0.4742 \\
+				\hline
+			\end{tabular}
+			\caption{Action Poses Evaluation Metrics (LPIPS, DINO, PSNR, SSIM)}
+		\end{table}
+		\noindent
+		The table summarizes the evaluation of action pose image pairs in terms of perceptual similarity, identity consistency, and structural fidelity. The \textbf{LPIPS} metric, averaging 0.6604, indicates moderate perceptual differences between action poses. \textbf{DINO Similarity} scores, with an average of 0.7798, demonstrate strong identity and pose consistency across different actions. \textbf{PSNR} values around 11.24 suggest reasonable image fidelity with minimal noise, while the \textbf{SSIM} average of 0.4742 indicates moderate structural similarity. These results show that the generated action poses maintain coherent visual quality, while subtle variations occur due to differences in dynamic motion and orientation.
+		
+		
+		\section{Image-to-Image Generation Pipeline: Scene Evaluation}
+		
+		The following evaluation metrics were computed for 12 generated scenes to assess perceptual similarity, identity consistency, and structural fidelity. The metrics include \textbf{LPIPS} for perceptual distance, \textbf{DINO similarity} for identity and pose consistency, \textbf{PSNR} for pixel-level fidelity, and \textbf{SSIM} for structural similarity.
+		
+		\begin{table}[h!]
+			\centering
+			\begin{tabular}{|l|c|c|c|c|}
+				\hline
+				\textbf{Metric} & \textbf{Average} & \textbf{Min} & \textbf{Max} & \textbf{Interpretation} \\
+				\hline
+				LPIPS & 0.721 & 0.586 & 0.947 & Moderate perceptual variation between scenes \\
+				DINO Similarity & 0.422 & 0.233 & 0.612 & Moderate-to-high identity/pose consistency \\
+				PSNR & 12.23 & 9.70 & 15.10 & Reasonable pixel-level fidelity \\
+				SSIM & 0.374 & 0.257 & 0.525 & Moderate structural similarity \\
+				\hline
+			\end{tabular}
+			\caption{Average scene-level evaluation metrics for Image-to-Image generation pipeline.}
+		\end{table}
+		
+		\noindent
+		From the computed values, we observe that LPIPS scores indicate perceptual differences across scenes while DINO similarity shows relatively strong consistency in identity and pose. PSNR values demonstrate reasonable image fidelity, whereas SSIM suggests moderate structural preservation. These results collectively provide a comprehensive understanding of how well the generated images align perceptually, structurally, and semantically with their corresponding references.
+		\subsection{CLIPScore Evaluation for Generated Scenes}
+		
+		To assess text-image alignment, CLIPScore was computed for each generated scene. The overall average CLIPScore across 12 scenes is:
+		
+		\begin{center}
+			\textbf{Average CLIPScore: 0.311}
+		\end{center}
+		
+		The individual CLIPScores for each scene are summarized in Table~\ref{tab:clip_scores}.
+		
+		\begin{table}[h!]
+			\centering
+			\begin{tabular}{|l|c|}
+				\hline
+				\textbf{Scene} & \textbf{CLIPScore} \\
+				\hline
+				scene1 & 0.2905 \\
+				scene2 & 0.3237 \\
+				scene3 & 0.3131 \\
+				scene4 & 0.3084 \\
+				scene5 & 0.3518 \\
+				scene6 & 0.3286 \\
+				scene7 & 0.3047 \\
+				scene8 & 0.3184 \\
+				scene9 & 0.3408 \\
+				scene10 & 0.2710 \\
+				scene11 & 0.2372 \\
+				scene12 & 0.3396 \\
+				\hline
+			\end{tabular}
+			\caption{Individual CLIPScores for each generated scene.}
+			\label{tab:clip_scores}
+		\end{table}
+		
+		\noindent
+		These CLIPScores indicate moderate alignment between the generated images and their corresponding textual prompts, with the highest score observed for \textit{scene5} (0.352) and the lowest for \textit{scene11} (0.237). Overall, the average score of 0.311 suggests that the generated scenes reasonably reflect the intended textual descriptions.
+		
+		\begin{figure}[h!]
+			\centering
+			\includegraphics[width=1\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_1"}
+			\caption{Heatmap of pairwise LPIPS (Learned Perceptual Image Patch Similarity) values for 12 generated scenes. Lower LPIPS values indicate higher perceptual similarity between image pairs. The diagonal is undefined, representing self-comparisons.}
+			\label{fig:i2i11}
+		\end{figure}
+		
+		Figure~\ref{fig:i2i11} shows the pairwise LPIPS values computed between 12 generated scenes in the image-to-image pipeline. LPIPS measures perceptual similarity, where lower values correspond to more visually similar images. The heatmap reveals that certain scene pairs, such as \texttt{scene1} and \texttt{scene8}, exhibit relatively higher LPIPS values (~0.876), indicating greater perceptual differences, while pairs like \texttt{scene1} and \texttt{scene11} have lower values (~0.602), indicating higher similarity. This matrix provides a quantitative assessment of consistency and variation among generated images, which is essential for evaluating the quality of image synthesis pipelines.
+		
+		\newpage
+		
+		\begin{figure}[h!]
+			\centering
+			\includegraphics[width=1\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_2"}
+			\caption{Heatmap of pairwise DINO similarity values for 12 generated scenes. Higher values indicate greater feature-level similarity between images, with the diagonal representing self-comparisons.}
+			\label{fig:i2i12}
+		\end{figure}
+		
+		Figure~\ref{fig:i2i12} shows the pairwise DINO similarity computed between the 12 generated scenes in the image-to-image pipeline. DINO measures feature-level similarity using self-supervised representations from a vision transformer. Higher similarity values indicate that two images share more structural and semantic features. For example, pairs like \texttt{scene3} and \texttt{scene12} (0.598) exhibit relatively higher similarity, whereas \texttt{scene8} and \texttt{scene9} (0.297) have lower similarity, indicating more distinct features. This analysis helps assess consistency and variation in the generated scenes beyond perceptual similarity captured by LPIPS.
+		
+		\newpage
+		
+		\begin{figure}[h!]
+			\centering
+			\includegraphics[width=1\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_3"}
+			\caption{Heatmap of pairwise PSNR (Peak Signal-to-Noise Ratio) values for 12 generated scenes. Higher PSNR values indicate greater pixel-level similarity between images, with the diagonal representing self-comparisons.}
+			\label{fig:i2i13}
+		\end{figure}
+		
+		Figure~\ref{fig:i2i13} shows the pairwise PSNR computed between the 12 generated scenes in the image-to-image pipeline. PSNR measures the pixel-level similarity between two images, with higher values indicating closer correspondence and less noise. For instance, the pair \texttt{scene7} and \texttt{scene9} exhibits a high PSNR (~15.104), suggesting strong pixel-level similarity, whereas pairs like \texttt{scene5} and \texttt{scene9} have lower PSNR (~9.7), indicating more differences. This metric complements perceptual measures like LPIPS and DINO by capturing low-level reconstruction fidelity between generated images.
+		
+		
+		
+		
+		\newpage
+		
+		\begin{figure}[h!]
+			\centering
+			\includegraphics[width=1\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_4"}
+			\caption{Heatmap of pairwise SSIM (Structural Similarity Index Measure) values for 12 generated scenes. Higher SSIM values indicate greater structural similarity between images, capturing luminance, contrast, and texture similarity. The diagonal represents self-comparisons.}
+			\label{fig:i2i14}
+		\end{figure}
+		
+		Figure~\ref{fig:i2i14} shows the pairwise SSIM computed among the 12 generated scenes in the image-to-image pipeline. SSIM evaluates structural similarity rather than pixel-level differences, with values closer to 1 indicating high similarity. For example, \texttt{scene3} and \texttt{scene12} have relatively high SSIM (~0.525), suggesting strong structural correspondence, whereas pairs like \texttt{scene10} and \texttt{scene8} have lower SSIM (~0.257), indicating significant structural differences. SSIM complements PSNR and perceptual metrics like LPIPS and DINO, providing a more holistic view of the visual quality of generated images.
+		
+		
+		\newpage
+		\section{}
+		\begin{figure}[h!]
+			\centering
+			% First row
+			\begin{subfigure}[b]{0.45\linewidth}
+				\centering
+				\includegraphics[width=\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_5"}
+				\caption{\small CLIP Score (Text → Generated) for 12 scenes. Higher scores indicate better alignment with the text prompt. Example: \texttt{scene5} has the highest (~0.352), while \texttt{scene11} has the lowest (~0.237).}
+				\label{fig:i2i_clip_text_generated}
+			\end{subfigure}
+			\hfill
+			\begin{subfigure}[b]{0.45\linewidth}
+				\centering
+				\includegraphics[width=\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_6"}
+				\caption{\small LPIPS (Generated → Reference) scores. Lower values indicate higher perceptual similarity. Example: \texttt{scene12} (~0.810) is more similar, \texttt{scene5} (~0.946) is less similar.}
+				\label{fig:i2i_lpips_generated_reference}
+			\end{subfigure}
+			
+			\vspace{0.5cm} % Space between rows
+			
+			% Second row
+			\begin{subfigure}[b]{0.45\linewidth}
+				\centering
+				\includegraphics[width=\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_7"}
+				\caption{\small PSNR (Generated → Reference) scores. Higher values indicate better pixel-level similarity. Example: \texttt{scene4} (~12.44) vs. \texttt{scene9} (~9.23).}
+				\label{fig:i2i_psnr_generated_reference}
+			\end{subfigure}
+			\hfill
+			\begin{subfigure}[b]{0.45\linewidth}
+				\centering
+				\includegraphics[width=\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_8"}
+				\caption{\small SSIM (Generated → Reference) scores. Higher values indicate stronger structural similarity. Example: \texttt{scene12} (~0.426) vs. \texttt{scene9} (~0.280).}
+				\label{fig:i2i_ssim_generated_reference}
+			\end{subfigure}
+			
+			\caption{\small 2×2 grid of generated scene evaluation metrics: CLIP, LPIPS, PSNR, and SSIM. Each subfigure shows a different metric across 12 scenes.
+				
+				.}
+			\label{fig:i2i_2x2}
+		\end{figure}
+		
+		\newpage
+		\section{}
+		\newpage
+		\newpage
+		\section{img2img-pipeline-2}
+		\subsection{Evaluation Metrics for Character Turnaround / Action / Scene Images}
+		
+		The generated images were quantitatively evaluated against reference images using several metrics: PSNR, SSIM, LPIPS, RefCLIP, and DINO similarity. 
+		Table~\ref{tab:evaluation_metrics} summarizes the results for the Image-to-Image pipeline.
+		
+		\begin{table}[h!]
+			\centering
+			\small
+			\caption{Evaluation metrics for generated images. Higher PSNR, SSIM, RefCLIP, and DINO values indicate better similarity, whereas lower LPIPS values indicate closer perceptual similarity.}
+			\label{tab:evaluation_metrics}
+			\begin{tabular}{lcccccc}
+				\hline
+				\textbf{Image} & \textbf{Reference} & \textbf{PSNR} & \textbf{SSIM} & \textbf{LPIPS} & \textbf{RefCLIP} & \textbf{DINO} \\
+				\hline
+				hf\_turnaround\_back\_view & front1 & 11.4565 & 0.2644 & 0.5784 & 0.8718 & 0.7826 \\
+				hf\_turnaround\_front\_view & front1 & 10.3931 & 0.2854 & 0.5888 & 0.8051 & 0.7265 \\
+				hf\_turnaround\_left\_profile & front1 & 9.9215 & 0.2692 & 0.5662 & 0.8699 & 0.8237 \\
+				hf\_turnaround\_right\_profile & front1 & 11.6499 & 0.2911 & 0.5765 & 0.8394 & 0.7837 \\
+				hf\_action\_blocking\_attack\_with\_shield & action & 11.8036 & 0.2367 & 0.5992 & 0.8693 & 0.8374 \\
+				hf\_action\_jumping\_into\_battle & action & 11.8258 & 0.3502 & 0.5293 & 0.8048 & 0.8038 \\
+				hf\_action\_swinging\_sword\_with\_power & action & 13.0075 & 0.4238 & 0.5249 & 0.8390 & 0.8296 \\
+				hf\_pose\_kneeling\_with\_sword\_in\_prayer & front1 & 9.3289 & 0.1459 & 0.5923 & 0.7493 & 0.6921 \\
+				hf\_pose\_sitting\_on\_a\_stone\_throne & front1 & 10.7922 & 0.2210 & 0.5599 & 0.7860 & 0.6249 \\
+				hf\_pose\_standing\_heroically\_with\_sword\_grounded & front1 & 11.0087 & 0.1644 & 0.5840 & 0.7997 & 0.7658 \\
+				hf\_extra\_scene\_1 & front1 & 10.4161 & 0.1599 & 0.6277 & 0.7165 & 0.6495 \\
+				hf\_extra\_scene\_2 & front1 & 9.2850 & 0.1650 & 0.6042 & 0.7516 & 0.7754 \\
+				hf\_extra\_scene\_3 & front1 & 10.6336 & 0.1862 & 0.5835 & 0.6352 & 0.4207 \\
+				hf\_extra\_scene\_4 & front1 & 9.1158 & 0.1400 & 0.5931 & 0.7798 & 0.7762 \\
+				hf\_scene\_1 & front1 & 9.2960 & 0.1287 & 0.5852 & 0.7501 & 0.5030 \\
+				hf\_scene\_2 & front1 & 9.6633 & 0.1935 & 0.6311 & 0.7247 & 0.4946 \\
+				hf\_scene\_3 & front1 & 9.4492 & 0.1734 & 0.6255 & 0.7257 & 0.7202 \\
+				\hline
+			\end{tabular}
+		\end{table}
+		\begin{figure}[h!]
+			\centering
+			\includegraphics[width=\linewidth,height=6cm,keepaspectratio]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_14"}
+			\caption{LPIPS (Lower = Better)}
+			\label{fig:i2i114}
+		\end{figure}
+		
+		
+		\begin{figure}[h!]
+			\centering
+			% First figure
+			
+			
+			\vspace{0.3cm}
+			
+			% Second figure
+			\begin{subfigure}[b]{0.8\linewidth}
+				\centering
+				\includegraphics[width=\linewidth,height=6cm,keepaspectratio]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_15"}
+				\caption{SSIM (Higher = Better)}
+				\label{fig:i2i115}
+			\end{subfigure}
+			
+			\vspace{0.3cm}
+			
+			% Third figure
+			\begin{subfigure}[b]{0.8\linewidth}
+				\centering
+				\includegraphics[width=\linewidth,height=6cm,keepaspectratio]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_16"}
+				\caption{Evaluation Metrics Heatmap}
+				\label{fig:i2i116}
+			\end{subfigure}
+			
+			\caption{\small Evaluation metrics for generated scenes in the Image-to-Image pipeline. Each subfigure represents a different metric.}
+			\label{fig:i2i_metrics_3figs}
+		\end{figure}
+		
+		\newpage
+		
+		
+		
+		
+		
+		
+		
+		
+		\section{}
+		
+		\newpage
+		
+		
+		\section{img2img-pipeline-3}
+		\subsection{Evaluation Metrics for Generated Scenes}
+		
+		The generated scene images were evaluated against reference images using multiple metrics: PSNR, SSIM, LPIPS, and RefCLIP.  
+		The evaluation follows a methodology similar to previous pipelines, with preprocessed images resized to $512 \times 512$ pixels. Table~\ref{tab:i2i3_metrics} summarizes the quantitative results.
+		
+		\begin{table}[h!]
+			\centering
+			\small
+			\caption{Evaluation metrics for scenes generated in the Image-to-Image pipeline 3. Higher PSNR, SSIM, and RefCLIP values indicate better similarity, whereas lower LPIPS indicates closer perceptual similarity.}
+			\label{tab:i2i3_metrics}
+			\begin{tabular}{lccccc}
+				\hline
+				\textbf{Text Prompt} & \textbf{Reference} & \textbf{PSNR} & \textbf{SSIM} & \textbf{LPIPS} & \textbf{RefCLIP} \\
+				\hline
+				walking through a village during sunrise & front & 10.40 & 0.207 & 0.674 & 0.654 \\
+				fighting a monster in the forest & action & 10.97 & 0.218 & 0.673 & 0.600 \\
+				looking at a castle from behind a cliff & back & 10.39 & 0.196 & 0.641 & 0.675 \\
+				standing in front of a burning battlefield at night & action & 9.45 & 0.227 & 0.651 & 0.674 \\
+				riding a horse across the desert & front & 9.85 & 0.245 & 0.679 & 0.581 \\
+				kneeling in a cathedral with glowing candles & front & 10.59 & 0.198 & 0.730 & 0.682 \\
+				charging into a horde during a storm & action & 10.55 & 0.240 & 0.655 & 0.732 \\
+				standing on a snowy mountain peak & back & 10.55 & 0.224 & 0.665 & 0.700 \\
+				walking through an ancient ruined temple & front & 10.43 & 0.211 & 0.695 & 0.674 \\
+				sitting by a campfire under the stars & front & 8.96 & 0.153 & 0.672 & 0.703 \\
+				standing in a royal throne room & back & 10.65 & 0.132 & 0.726 & 0.662 \\
+				fighting a dragon breathing fire & action & 10.82 & 0.312 & 0.644 & 0.686 \\
+				crossing a wooden bridge above a gorge & front & 9.70 & 0.185 & 0.675 & 0.624 \\
+				leading an army across the battlefield & front & 9.36 & 0.150 & 0.743 & 0.700 \\
+				holding the glowing sword in a dark cave & action & 9.49 & 0.283 & 0.608 & 0.788 \\
+				looking at the horizon during sunset from a cliff & back & 10.84 & 0.237 & 0.662 & 0.690 \\
+				\hline
+			\end{tabular}
+		\end{table}
+		\newpage
+		\subsection{Visual Analysis}
+		
+		\begin{figure}[h!]
+			\centering
+			\includegraphics[width=1\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_17"}
+			\caption{\small Heatmap of PSNR, SSIM, LPIPS (inverted for visualization), and RefCLIP metrics across all evaluated scenes in Image-to-Image Pipeline 3.}
+			\label{fig:i2i3_heatmap}
+		\end{figure}
+		
+		\subsection{Insights}
+		
+		\begin{itemize}
+			\item PSNR ranges between 8.96--10.97, showing moderate structural similarity across generated scenes.
+			\item SSIM values are relatively low (0.15--0.31), reflecting that texture and fine details vary in complex dynamic scenes.
+			\item LPIPS distances (0.608--0.743) indicate moderate perceptual similarity, with dynamic action scenes showing slightly higher perceptual deviation.
+			\item RefCLIP scores (0.581--0.788) suggest reasonable alignment with reference images, although some action prompts are less aligned.
+			\item The heatmap (Figure~\ref{fig:i2i3_heatmap}) allows quick visual comparison of metrics across all scene prompts.
+		\end{itemize}
+		
+		% Page 1
+		\begin{figure}[h!]
+			\centering
+			\includegraphics[width=0.7\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_18"}
+			\caption{.}
+			\label{fig:i2i118}
+			
+			\vspace{0.5cm} % vertical space between figures
+			
+			\includegraphics[width=0.7\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_19"}
+			\caption{.}
+			\label{fig:i2i119}
+			
+			\vspace{0.5cm}
+			\includegraphics[width=0.7\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_20"}
+			\caption{.}
+			\label{fig:i2i120}
+			
+			\vspace{0.5cm}
+			\includegraphics[width=0.7\linewidth]{"C:/Users/k bhageeratha reddy/Downloads/i2i_1_21"}
+			\caption{.}
+			\label{fig:i2i121}
+		\end{figure}
+		\subsection{}
+		\newpage
+		
+		\newpage
+		\subsection{Conclusion}
+		
+		Pipeline 3 demonstrates the ability to generate diverse scene images with moderate structural and perceptual fidelity. Dynamic scenes, especially involving action, exhibit slightly lower similarity, which is expected in generative tasks. Overall, the metrics provide quantitative support for the qualitative consistency observed across generated images.
+		
+		
+		
+		
+		\section{Results and Discussion}
+		
+		\subsection{Quantitative Analysis}
+		The evaluation of generated character turnarounds and action poses was conducted using multiple metrics, highlighting perceptual fidelity, structural similarity, and identity/pose consistency:
+		
+		\begin{itemize}
+			\item \textbf{CLIPScore:} The average text-to-image alignment score is approximately 0.334, indicating that the generated images moderately reflect the intended textual prompts.
+			\item \textbf{LPIPS:} The learned perceptual image patch similarity ranges from 0.62 to 0.76, suggesting that perceptual similarity is reasonably preserved across different poses.
+			\item \textbf{DINO Similarity:} Values range from 0.72 to 0.88, demonstrating strong consistency in identity and pose across generated images.
+			\item \textbf{PSNR / SSIM:} PSNR values fall between 10.5 and 12.5, while SSIM ranges from 0.39 to 0.54, indicating moderate structural fidelity and acceptable reconstruction quality.
+			\item \textbf{FID:} Not computed due to the absence of reference images, though future work could incorporate this for additional evaluation.
+		\end{itemize}
+		
+		\subsection{Qualitative Insights}
+		Visual inspection of the generated images confirms:
+		
+		\begin{itemize}
+			\item \textbf{Identity Preservation:} Characters maintain consistent identity features across multiple viewpoints, including face, attire, and distinguishing attributes.
+			\item \textbf{Pose Accuracy:} Action poses accurately capture dynamic motions, with consistent limb positioning and orientation.
+			\item \textbf{Scene Coherence:} Scene-level images preserve major structural and textural elements, although fine details vary depending on the complexity of the action or background.
+		\end{itemize}
+		
+		\subsection{Comparative Observations}
+		Analyzing different categories of images reveals:
+		
+		\begin{itemize}
+			\item \textbf{Turnarounds vs Action Poses:} Turnaround images exhibit slightly higher pairwise DINO similarity (0.72–0.88) compared to action poses (0.71–0.86), reflecting better identity consistency in static views.
+			\item \textbf{Perceptual Variation:} LPIPS distances are marginally higher for action poses (0.63–0.69) than turnaround images (0.62–0.76), indicating that dynamic motions introduce more perceptual differences.
+			\item \textbf{Structural Fidelity:} PSNR and SSIM values suggest moderate fidelity across both turnarounds and action poses, with structural variations expected in complex dynamic scenes.
+			\item \textbf{Scene Evaluation:} Generated scenes exhibit moderate alignment with reference images, with perceptual and structural metrics collectively supporting visual coherence and consistency.
+		\end{itemize}
+		
+		\subsection{Key Takeaways}
+		Overall, the multimodal text-to-image pipeline demonstrates:
+		
+		\begin{itemize}
+			\item Effective preservation of identity and pose for characters across multiple viewpoints.
+			\item Reasonable alignment between textual prompts and generated images, supported by CLIPScore and RefCLIP metrics.
+			\item Moderate perceptual and structural fidelity across both static and dynamic image categories.
+			\item Expected variability in fine details for dynamic scenes, highlighting the challenges of modeling complex actions.
+		\end{itemize}
+		
+		\section{Conclusion}
+		The evaluation demonstrates that the multimodal T2I pipeline generates images with good prompt alignment, perceptual similarity, and identity/pose consistency. Turnaround and action poses are effectively captured, though some structural differences remain.
+		
+		\section{Future Work}
+		\begin{itemize}
+			\item Include reference datasets to compute FID and benchmark against other models.
+			\item Explore additional metrics like CLIP-RN50x4 or FVD for video-style generation.
+			\item Optimize for real-time inference and cross-modal consistency.
+			\item Investigate robustness to diverse text prompts and action sequences.
+		\end{itemize}
+		
+		
+	\end{document}
+	

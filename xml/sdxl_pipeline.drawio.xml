@@ -1,0 +1,108 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36" version="29.1.1">
+  <diagram name="SDXL Pipeline" id="SDXL-Pipeline-001">
+    <mxGraphModel dx="1737" dy="1705" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="prompt" parent="1" style="rounded=1;fillColor=#ADD8E6;strokeColor=#000000;fontSize=20;fontStyle=1" value="Character&#xa;Prompt Text" vertex="1">
+          <mxGeometry height="70" width="160" x="400" y="-310" as="geometry" />
+        </mxCell>
+        <mxCell id="actions" parent="1" style="rounded=1;fillColor=#E0FFFF;strokeColor=#000000;fontSize=20;fontStyle=1" value="Action List&#xa;(Optional)" vertex="1">
+          <mxGeometry height="50" width="120" x="260" y="-50" as="geometry" />
+        </mxCell>
+        <mxCell id="steps" parent="1" style="ellipse;fillColor=#FFB6C1;strokeColor=#000000;fontSize=20;fontStyle=1" value="Num Inference Steps" vertex="1">
+          <mxGeometry height="50" width="240" x="820" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="guidance" parent="1" style="ellipse;fillColor=#FFB6C1;strokeColor=#000000;fontSize=20;fontStyle=1" value="Guidance Scale" vertex="1">
+          <mxGeometry height="50" width="240" x="40" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="seed" parent="1" style="ellipse;fillColor=#FFB6C1;strokeColor=#000000;fontSize=20;fontStyle=1" value="Seed" vertex="1">
+          <mxGeometry height="50" width="120" x="770" y="-50" as="geometry" />
+        </mxCell>
+        <mxCell id="imgsize" parent="1" style="ellipse;fillColor=#FFB6C1;strokeColor=#000000;fontSize=20;fontStyle=1" value="Image Size" vertex="1">
+          <mxGeometry height="50" width="120" x="200" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="neg" parent="1" style="ellipse;fillColor=#FFB6C1;strokeColor=#000000;fontSize=20;fontStyle=1" value="Negative Prompt" vertex="1">
+          <mxGeometry height="50" width="230" x="440" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="clip" parent="1" style="rounded=1;fillColor=#90EE90;strokeColor=#000000;fontSize=20;fontStyle=1" value="CLIP Text Encoder&#xa;Text → Embedding z_t" vertex="1">
+          <mxGeometry height="60" width="290" x="350" y="-210" as="geometry" />
+        </mxCell>
+        <mxCell id="latent" parent="1" style="rounded=1;fillColor=#FFFF99;strokeColor=#000000;fontSize=20;fontStyle=1" value="Latent Noise + Conditioning&#xa;x0 ~ N(0,I)&#xa;xt = x0 + f(zt)" vertex="1">
+          <mxGeometry height="90" width="270" x="460" y="-70" as="geometry" />
+        </mxCell>
+        <mxCell id="unet" parent="1" style="rounded=1;fillColor=#D8BFD8;strokeColor=#000000;fontSize=20;fontStyle=1" value="UNet Denoising&#xa;x_{t-1} = x_t - ε_θ(x_t,t,z_t)&#xa;ε_guided = ε_uncond + s(ε_cond-ε_uncond)" vertex="1">
+          <mxGeometry height="140" width="450" x="340" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="vae" parent="1" style="rounded=1;fillColor=#E0FFFF;strokeColor=#000000;fontSize=20;fontStyle=1" value="VAE Decoder&#xa;Latent → RGB Image" vertex="1">
+          <mxGeometry height="60" width="280" x="425" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="turnaround" parent="1" style="rounded=1;fillColor=#FFA500;strokeColor=#000000;fontSize=20;fontStyle=1" value="generate_turnaround()&#xa;Front/Left/Right/Back Views" vertex="1">
+          <mxGeometry height="60" width="305" x="280" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="turnout" parent="1" style="rounded=1;fillColor=#FF9999;strokeColor=#000000;fontSize=20;fontStyle=1" value="Turnaround Images&#xa;PNG" vertex="1">
+          <mxGeometry height="50" width="240" x="110" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="actionout" parent="1" style="rounded=1;fillColor=#FF9999;strokeColor=#000000;fontSize=20;fontStyle=1" value="Action Pose Images&#xa;PNG" vertex="1">
+          <mxGeometry height="50" width="220" x="810" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="prompt" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" target="clip">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="actions" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" target="latent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="steps" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;" target="unet">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="170" />
+              <mxPoint x="870" y="170" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="guidance" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;" target="unet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="seed" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;" target="latent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="imgsize" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;" target="vae">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="neg" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;" target="turnaround">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="neg" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;" target="actionpose">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="clip" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" target="latent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="latent" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.43;exitY=1.058;exitDx=0;exitDy=0;exitPerimeter=0;" target="unet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="vae" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" target="turnaround">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="vae" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" target="actionpose">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="turnaround" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.25;exitY=1;exitDx=0;exitDy=0;" target="turnout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="actionpose" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" target="actionout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pGWksK7fRYjvY74elo6I-3" edge="1" parent="1" source="unet" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="vae" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="470" y="430" as="sourcePoint" />
+            <mxPoint x="520" y="380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actionpose" parent="1" style="rounded=1;fillColor=#FFA500;strokeColor=#000000;fontSize=20;fontStyle=1" value="generate_action_poses()&#xa;Dynamic Action Poses" vertex="1">
+          <mxGeometry height="60" width="290" x="610" y="414" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

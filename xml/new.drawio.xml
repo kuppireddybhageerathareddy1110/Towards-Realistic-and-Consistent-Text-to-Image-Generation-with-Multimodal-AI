@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-10-05T20:00:00.000Z" agent="chatgpt" etag="3" version="20.6.1" type="device">
+  <diagram id="char-pipelines-final" name="Character_Pipelines_Full">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="title" value="Character-based SDXL + ControlNet Architecture" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1120" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Pipeline 1 -->
+        <mxCell id="p1_box" value="Pipeline 1: Local SDXL + ControlNet (Fallback HF)" style="rounded=1;strokeColor=#1f77b4;fillColor=#D0E7FF;shadow=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="360" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1_input_text" value="Input: Text Prompt" style="rounded=1;strokeColor=#1f77b4;fillColor=#D0E7FF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="60" y="110" width="320" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1_load_refs" value="Load Reference Images\n(front/back/pose/action)" style="rounded=1;strokeColor=#1f77b4;fillColor=#DCEEFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="60" y="156" width="320" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1_local_pipe" value="Local: SDXL + ControlNet\n(UNet denoiser + ControlNet conditioning)" style="rounded=1;strokeColor=#1f77b4;fillColor=#D0E7FF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="60" y="218" width="320" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1_fallback" value="Fallback: Hugging Face API\n(if local unavailable)" style="rounded=1;strokeColor=#ff7f0e;fillColor=#FFE5CC;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="60" y="312" width="320" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1_generate" value="Generate: Turnarounds / Actions / Scenes\nSave to structured directories" style="rounded=1;strokeColor=#1f77b4;fillColor=#D0E7FF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="60" y="374" width="320" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- Pipeline 2 -->
+        <mxCell id="p2_box" value="Pipeline 2: Turnaround & Action Generation (SDXL + ControlNet)" style="rounded=1;strokeColor=#2ca02c;fillColor=#DFF8DF;shadow=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="420" y="80" width="360" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2_refs" value="Reference Image Upload\n(front/back/left/right/action)" style="rounded=1;strokeColor=#2ca02c;fillColor=#DFF8DF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="440" y="110" width="320" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2_turnaround" value="Turnaround Generation\n(SDXL + ControlNet conditioning)" style="rounded=1;strokeColor=#2ca02c;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="440" y="176" width="320" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2_actions" value="Action / Pose Generation\n(multi-prompt & reference-guided)" style="rounded=1;strokeColor=#2ca02c;fillColor=#DFF8DF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="440" y="254" width="320" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2_output" value="Outputs: Turnarounds / Poses\nSaved: /outputs/turnarounds/" style="rounded=1;strokeColor=#2ca02c;fillColor=#DFF8DF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="440" y="338" width="320" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- Pipeline 3 -->
+        <mxCell id="p3_box" value="Pipeline 3: Storytelling Scene Generation (SDXL + ControlNet)" style="rounded=1;strokeColor=#d62728;fillColor=#FFEDED;shadow=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="800" y="230" width="360" height="370" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3_inputs" value="Inputs:\n• Character references (turnarounds)\n• Scene prompt / context" style="rounded=1;strokeColor=#d62728;fillColor=#FFF0F0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="260" width="320" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3_controlnet" value="ControlNet Conditioning\n(edges / poses / layout)" style="rounded=1;strokeColor=#d62728;fillColor=#FFFFFF;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="338" width="320" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3_unet" value="UNet Denoiser (SDXL backbone)\nClassifier-free guidance" style="rounded=1;strokeColor=#d62728;fillColor=#FFF0F0;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="408" width="320" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3_vae" value="VAE Decoder (latents → RGB)\nFinal: Scenes with character in context" style="rounded=1;strokeColor=#d62728;fillColor=#FFEDED;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="820" y="496" width="320" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- Outputs -->
+        <mxCell id="outputs_box" value="Final Outputs Folder:\n/outputs/scenes/ /outputs/turnarounds/ /outputs/poses/" style="rounded=1;strokeColor=#333333;fillColor=#FAFAFA;align=center;verticalAlign=middle;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="420" y="520" width="360" height="96" as="geometry"/>
+        </mxCell>
+
+        <!-- Arrows Pipeline 1 -->
+        <mxCell id="edge_p1_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#1f77b4;strokeWidth=2;" edge="1" source="p1_input_text" target="p1_load_refs" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_p1_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#1f77b4;strokeWidth=2;" edge="1" source="p1_load_refs" target="p1_local_pipe" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_p1_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#1f77b4;strokeWidth=2;" edge="1" source="p1_local_pipe" target="p1_fallback" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_p1_4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#1f77b4;strokeWidth=2;" edge="1" source="p1_fallback" target="p1_generate" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Cross-Pipeline Arrows -->
+        <mxCell id="edge_p1_to_p2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#444444;dashed=1;strokeWidth=2;" edge="1" source="p1_generate" target="p2_refs" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_p1_to_p3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#444444;dashed=1;strokeWidth=2;" edge="1" source="p1_generate" target="p3_inputs" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Arrows Pipeline 2 -->
+        <mxCell id="edge_p2_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#2ca02c;strokeWidth=2;" edge="1" source="p2_refs" target="p2_turnaround" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_p2_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#2ca02c;strokeWidth=2;" edge="1" source="p2_turnaround" target="p2_actions" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_p2_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#2ca02c;strokeWidth=2;" edge="1" source="p2_actions" target="p2_output" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_p2_to_outputs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#2ca02c;strokeWidth=2;" edge="1" source="p2_output" target="outputs_box" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Arrows Pipeline 3 -->
+        <mxCell id="edge_p3_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#d62728;strokeWidth=2;" edge="1" source="p3_inputs" target="p3_controlnet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_p3_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#d62728;strokeWidth=2;" edge="1" source="p3_controlnet" target="p3_unet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_p3_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#d62728;strokeWidth=2;" edge="1" source="p3_unet" target="p3_vae" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_p3_4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=blockThin;strokeColor=#d62728;dashed=1;strokeWidth=2;" edge="1" source="p3_vae" target="outputs_box" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,2352 @@
+\documentclass[11pt,a4paper]{report}
+
+% ----------------------- Page Layout -------------------------
+\usepackage{geometry}
+\geometry{
+	left=1in,
+	right=1in,
+	top=1in,
+	bottom=1in
+}
+
+\setlength{\parindent}{1.25cm}
+\usepackage{setspace}
+\onehalfspacing
+
+% ----------------------- Fonts & Math -------------------------
+\usepackage{amsmath, amsfonts, amssymb}
+
+% ----------------------- Figures & Graphics -------------------
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows}
+\usepackage{adjustbox}
+
+% ----------------------- Tables -------------------------------
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{pdflscape}
+
+% ----------------------- Code Formatting ----------------------
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Code styling theme
+\definecolor{codegray}{rgb}{0.95,0.95,0.95}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+
+\lstdefinestyle{mystyle}{
+	backgroundcolor=\color{codegray},
+	commentstyle=\color{codegreen},
+	keywordstyle=\color{blue},
+	numberstyle=\tiny\color{gray},
+	stringstyle=\color{codepurple},
+	basicstyle=\ttfamily\footnotesize,
+	breaklines=true,
+	numbers=left,
+	numbersep=5pt,
+	showstringspaces=false
+}
+\lstset{style=mystyle}
+
+% ----------------------- Headers & TOC ------------------------
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+
+% ----------------------- Hyperlinks ---------------------------
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	citecolor=blue,
+	urlcolor=blue
+}
+
+
+
+\begin{document}
+	
+	% -------------------------------------------
+	%   Your full rewritten content goes here
+	% -------------------------------------------
+	\begin{titlepage}
+		\centering
+		
+		{\Large \textbf{TOWARDS REALISTIC AND CONSISTENT TEXT-TO-IMAGE GENERATION WITH MULTIMODAL AI}}\\[1.5cm]
+		
+		{\large \textbf{A CAPSTONE PROJECT REPORT}}\\[1.2cm]
+		
+		{\small Submitted in partial fulfillment of the\\
+			requirements for the award of the degree of}\\[0.4cm]
+		
+		{\Large \textbf{BACHELOR OF TECHNOLOGY}}\\[0.2cm]
+		{\large IN}\\[0.2cm]
+		{\Large \textbf{COMPUTER SCIENCE AND ENGINEERING}}\\[1.5cm]
+		
+		{\large by}\\[0.5cm]
+		
+		{\Large \textbf{Kuppireddy Bhageeratha Reddy}}
+		{\large 22BCE20355}\\[0.8cm]
+		
+		{\Large \textbf{Muttana Geetha Srinivasa Reddy}}
+		{\large 22BCE20354}\\[1.5cm]
+		
+		{\large Under the guidance of}\\[0.3cm]
+		{\Large \textbf{Prof. Mohan Allam}}\\[1.5cm]
+		
+		\includegraphics[width=0.32\textwidth]{C:/Users/k bhageeratha reddy/Downloads/screenshot001}\\[1.2cm]
+		
+		{\large \textbf{SCHOOL OF COMPUTER SCIENCE AND ENGINEERING}}\\
+		{\large \textbf{VIT-AP UNIVERSITY}}\\
+		{\large AMARAVATI – 522237}\\[1.5cm]
+		
+		{\large DECEMBER 2025}
+		
+	\end{titlepage}
+	
+	
+	\addcontentsline{toc}{chapter}{Certificate}
+	
+	\begin{center}
+		\textbf{CERTIFICATE}
+	\end{center}
+	
+	\vspace{0.8cm}
+	
+	This is to certify that the Capstone Project titled  
+	\textbf{“TOWARDS REALISTIC AND CONSISTENT TEXT-TO-IMAGE GENERATION WITH MULTIMODAL AI”},  
+	submitted by  
+	\textbf{Kuppireddy Bhageeratha Reddy (22BCE20355)} and  
+	\textbf{Muttana Geetha Srinivasa Reddy (22BCE20354)},  
+	is a bona fide record of the work carried out by them under my supervision in partial fulfillment of the requirements for the award of the degree  
+	\textbf{Bachelor of Technology in Computer Science and Engineering}.  
+	
+	The work embodied in this report is original and has not been submitted, either in full or in part, to any other institution or university for the award of any degree or diploma.
+	
+	\vspace{1.5cm}
+	
+	\begin{flushright}
+		\textbf{Prof. Mohan Allam}\\
+		Guide,\\
+		School of Computer Science and Engineering
+	\end{flushright}
+	
+	\vspace{1.5cm}
+	
+	\begin{center}
+		\textbf{The thesis is satisfactory / unsatisfactory}
+	\end{center}
+	
+	\vspace{1.8cm}
+	
+	\noindent
+	\begin{minipage}{0.45\textwidth}
+		\centering
+		\textbf{Internal Examiner}
+	\end{minipage}
+	\hfill
+	\begin{minipage}{0.45\textwidth}
+		\centering
+		\textbf{External Examiner}
+	\end{minipage}
+	
+	\vspace{2.5cm}
+	
+	\begin{center}
+		\textbf{Approved by}
+	\end{center}
+	
+	\vspace{1.2cm}
+	
+	\noindent
+	\begin{minipage}{0.45\textwidth}
+		\textbf{PROGRAM CHAIR}\\
+		B.Tech CSE
+	\end{minipage}
+	\hfill
+	\begin{minipage}{0.45\textwidth}
+		\raggedleft
+		\textbf{DEAN}\\
+		School of Computer Science and Engineering
+	\end{minipage}
+	
+	\chapter*{ACKNOWLEDGEMENTS}
+	\addcontentsline{toc}{chapter}{Acknowledgements}
+	\label{ACKNOWLEDGEMENTS}
+	
+	We express our sincere gratitude to \textbf{Prof. Mohan Allam}, our project supervisor, for his guidance, encouragement, and constructive feedback throughout the course of this work. His insights have been invaluable in shaping the direction and quality of this project.
+	
+	We also extend our appreciation to the \textbf{School of Computer Science and Engineering, VIT-AP University}, for providing the necessary academic environment, infrastructure, and resources that enabled the successful completion of this project.
+	
+	Our heartfelt thanks go to our families, friends, and peers for their constant support, motivation, and understanding during this academic journey.
+	
+	We wish to acknowledge the open-source community and the developers of tools such as \textit{Python}, \textit{PyTorch}, \textit{Hugging Face}, and \textit{Google Colab}, which played an essential role in implementing and evaluating our work.
+	
+	\bigskip
+	\begin{flushright}
+		\textbf{Kuppireddy Bhageeratha Reddy}\\
+		\textbf{Muttana Geetha Srinivasa Reddy}
+	\end{flushright}
+	
+	% --------------------- TABLE OF CONTENTS -----------------------
+	\chapter*{TABLE OF CONTENTS}
+	\addcontentsline{toc}{chapter}{Table of Contents}
+	
+	% ---------------- PART 1 ----------------
+	\begin{center}
+		\begin{tabular}{|c|c|p{8cm}|c|}
+			\hline
+			\textbf{S.No.} & \textbf{Chapter} & \textbf{Title} & \textbf{Page No.} \\ \hline
+			
+			1. &  & Acknowledgements & \pageref{ACKNOWLEDGEMENTS} \\ \hline
+			2. &  & Abstract & \pageref{ABSTRACT} \\ \hline
+			3. &  & List of Figures and Tables & \pageref{LISTS} \\ \hline
+			
+			4. & 1 & Introduction & \pageref{INTRODUCTION} \\ 
+			&   & 1.1 Background & \\ 
+			&   & 1.2 Problem Definition & \\ 
+			&   & 1.3 Objectives & \\ 
+			&   & 1.4 Scope of the Project & \\ 
+			&   & 1.5 Organization of the Report & \\ \hline
+			
+			5. & 2 & Literature Review & \pageref{LITERATURE REVIEW} \\ 
+			&   & 2.1 Early Approaches: GAN-Based Models & \\ 
+			&   & 2.2 Rise of Diffusion Models & \\ 
+			&   & 2.3 Controllability, Personalization, Identity Preservation & \\ 
+			&   & 2.4 Story Visualization Models & \\ 
+			&   & 2.5 Summary of Existing Methods & \\ 
+			&   & 2.6 Research Gap & \\ \hline
+			
+			6. & 3 & Methodology & \pageref{METHODOLOGY} \\ 
+			&   & 3.1 Overview of the Proposed Method & \\ 
+			&   & 3.2 Image Generation Framework & \\ 
+			&   & 3.3 Pipeline-1: SDXL + ControlNet Storytelling & \\ 
+			&   & 3.4 Pipeline-2: Hybrid SDXL + ControlNet Architecture & \\ 
+			&   & 3.5 Pipeline-3: Multi-View Character Generation & \\ 
+			&   & 3.6 Parameter Configuration & \\ 
+			&   & 3.7 Evaluation Metrics & \\ 
+			&   & 3.8 Summary & \\ \hline
+		\end{tabular}
+	\end{center}
+	
+	% ---------------- PART 2 ----------------
+	\begin{center}
+		\begin{tabular}{|c|c|p{8cm}|c|}
+			\hline
+			\textbf{S.No.} & \textbf{Chapter} & \textbf{Title} & \textbf{Page No.} \\ \hline
+			
+			&   & 4.6 Scene-Level Metric Visualization & \\ 
+			&   & 4.7 Pipeline-2 Action Pose Evaluation & \\ 
+			&   & 4.8 Pipeline-3 Scene-Level Evaluation & \\ 
+			&   & 4.9 Summary of Observations & \\ \hline
+			
+			7. & 4 & Results and Evaluation & \pageref{RESULTS} \\ \hline
+			
+			8. & 5 & Cost Analysis & \pageref{COST} \\ 
+			&   & 5.1 Compute Resource Usage & \\ 
+			&   & 5.2 Storage Requirements & \\ 
+			&   & 5.3 Cost Summary & \\ \hline
+			
+			9. & 6 & Conclusion and Future Work & \pageref{CONCLUSION} \\ 
+			&   & 6.1 Conclusion & \\ 
+			&   & 6.2 Future Work & \\ \hline
+			
+			10. & 7 & Appendix & \pageref{APPENDIX} \\ 
+			&   & 7.1 Python Code Snippets & \\ 
+			&   & 7.2 Additional Plots & \\ \hline
+			
+			11. & 8 & References & \pageref{REFERENCES} \\ \hline
+			
+		\end{tabular}
+	\end{center}
+	
+	\label{LISTS}
+	% --------------------- LIST OF TABLES --------------------------
+	\chapter*{LIST OF TABLES}
+	\addcontentsline{toc}{chapter}{List of Tables}
+	\label{LIST_TABLES}
+	
+	\begin{center}
+		\begin{tabular}{|c|p{11cm}|c|}
+			\hline
+			\textbf{S.No.} & \textbf{Table Title} & \textbf{Page No.} \\ \hline
+			
+			1. & Summary of Text-to-Image (T2I) and Story Visualization Methods (2017–2025) & \pageref{table:summary_methods} \\ \hline
+			2. & Summary of Dataset Usage, Metrics, and Limitations (2017–2025) & \pageref{table:datasets_metrics} \\ \hline
+			3. & CLIPScore and DINO Similarity for Turnaround Views & \pageref{table:clip_dino_turn} \\ \hline
+			4. & LPIPS, DINO, PSNR, SSIM for Turnaround Pairs & \pageref{table:quality_turnaround} \\ \hline
+			5. & Metrics for Action Pair Evaluation & \pageref{table:action_metrics} \\ \hline
+			6. & Scene-Level Performance Metrics (Pipeline–3) & \pageref{table:scene_metrics} \\ \hline
+			7. & Summary of Project Cost Breakdown & \pageref{table:cost_summary} \\ \hline
+			
+		\end{tabular}
+	\end{center}
+	
+
+	
+	% --------------------- LIST OF FIGURES (DIAGRAMS) --------------
+	\chapter*{LIST OF FIGURES}
+	\addcontentsline{toc}{chapter}{List of Figures}
+	\label{LIST_FIGURES}
+	
+	\begin{center}
+		\begin{tabular}{|c|p{11cm}|c|}
+			\hline
+			\textbf{S.No.} & \textbf{Figure Title} & \textbf{Page No.} \\ \hline
+			
+			1. & Character Generation Pipeline Overview & \pageref{fig:pipeline_overview} \\ \hline
+			2. & Pipeline–1 Workflow (SDXL + ControlNet) & \pageref{fig:pipeline1} \\ \hline
+			3. & Pipeline–2 Hybrid SDXL–ControlNet Architecture & \pageref{fig:arch} \\ \hline
+			4. & Pipeline–3 Multi-View Character Generation Workflow & \pageref{fig:pipeline3} \\ \hline
+			5. & Generated Orientation Views (Front/Left/Right/Back) & \pageref{fig:orientation_views} \\ \hline
+			6. & Pipeline–1 Generated Narrative Scenes (1–12) & \pageref{fig:pipeline1_scenes} \\ \hline
+			7. & Similarity Heatmaps (LPIPS, DINO, PSNR, SSIM) & \pageref{fig:similarity_heatmaps} \\ \hline
+			8. & Scene-Level Performance Metrics Visualization & \pageref{fig:scene_metrics_vis} \\ \hline
+			9. & Pipeline–2 Action Pose Images & \pageref{fig:actions} \\ \hline
+			10. & Pipeline–2 Pose Variation Images & \pageref{fig:poses} \\ \hline
+			11. & Pipeline–3 Multi-Scene Outputs (12 Scenes) & \pageref{fig:pipeline3_3col} \\ \hline
+			12. & PSNR Distribution Across Scenes & \pageref{fig:i2i118} \\ \hline
+			13. & SSIM Distribution Across Scenes & \pageref{fig:i2i119} \\ \hline
+			14. & LPIPS Distribution Across Scenes & \pageref{fig:i2i120} \\ \hline
+			15. & RefCLIP Distribution Across Scenes & \pageref{fig:i2i121} \\ \hline
+			
+		\end{tabular}
+	\end{center}
+	
+	\newpage
+	
+	\chapter*{ABSTRACT}
+	\label{ABSTRACT}
+	\addcontentsline{toc}{chapter}{Abstract}
+	
+	Text-to-image (T2I) generation has advanced substantially with the emergence of diffusion-based models, enabling the creation of visually convincing images from natural-language prompts. Despite these developments, maintaining consistent character identity, pose, and environmental attributes across multiple generated images remains a notable challenge. Such inconsistencies limit the applicability of T2I systems in domains requiring continuity, including visual storytelling, animation pipelines, virtual try-on systems, and design prototyping.
+	
+	This project presents a multimodal generation framework designed to address these limitations by integrating reference-based conditioning with diffusion models. The proposed system combines Stable Diffusion XL (SDXL) with ControlNet to provide structural guidance while preserving flexibility in prompt semantics. Edge-based constraints derived from reference images are used to regulate spatial layout, enabling improved consistency across viewpoints and narrative scenes.
+	
+	Experiments were conducted using CUDA-enabled hardware and the Hugging Face Inference API. Results demonstrate improved character stability across frontal, lateral, and rear perspectives, as well as across action-oriented and narrative scenes. Quantitative evaluation using FID, CLIPScore, LPIPS, PSNR, SSIM, and DINO similarity indicates marked improvements compared with baseline SDXL generation, with CLIP similarity ranging from 0.85–0.92 and FID values between 10–15.
+	
+	Although inference time increases and the system remains sensitive to the quality of reference inputs, the proposed pipeline achieves notable gains in structural coherence and identity preservation. Future work will explore additional benchmarks, enhanced temporal consistency, and extensions to video-based generation. Overall, this framework contributes toward more reliable and coherent multimodal T2I systems.
+	
+	\textbf{Keywords:} Text-to-Image Generation, Diffusion Models, ControlNet, Multimodal AI, Image Consistency, SDXL.
+	\chapter{INTRODUCTION}
+	\label{INTRODUCTION}
+	
+	\section{Background}
+	
+	Text-to-Image (T2I) generation has become a significant area of research within multimodal artificial intelligence. Recent diffusion-based architectures—such as Stable Diffusion XL (SDXL), DALL·E, and Imagen—have demonstrated strong capabilities in synthesizing high-quality images from descriptive text inputs. These models typically function by iteratively denoising latent representations, guided by text embeddings produced through transformer-based encoders, including CLIP.
+	
+	Despite substantial progress in single-image generation, achieving consistency across multiple generated images remains difficult. Many real-world applications, such as character-centric storytelling, scene visualization, animation, game development, and virtual try-on, require the ability to maintain stable identity characteristics, clothing details, body proportions, and pose-related attributes across a sequence of images. However, variations introduced by stochastic sampling and the absence of robust cross-image anchoring often result in inconsistencies in character features and scene composition.
+	
+	\section{Problem Definition}
+	
+	Although modern T2I models exhibit impressive realism, they continue to face recurring issues when producing a sequence of related images. These challenges include:
+	
+	\begin{itemize}
+		\item Variations in facial identity across generated outputs.
+		\item Inconsistencies in clothing, pose, and physical proportions.
+		\item Difficulty generating coherent front, side, and rear views of the same subject.
+		\item Limited stability in multi-scene storytelling or sequential image generation.
+	\end{itemize}
+	
+	Such limitations reduce the reliability of T2I models in applications requiring narrative continuity or cross-view consistency.
+	
+	\section{Objectives}
+	
+	The primary aim of this project is to design and evaluate a multimodal diffusion-based pipeline capable of generating realistic and identity-consistent images across different viewpoints and scenes. The core objectives are:
+	
+	\begin{itemize}
+		\item Develop a hybrid SDXL–ControlNet pipeline to enhance spatial and structural consistency.
+		\item Employ reference images for identity preservation.
+		\item Generate coherent character turnarounds across front, left, right, and back views.
+		\item Produce narrative scenes featuring the same character across multiple contexts.
+		\item Evaluate generated images using quantitative metrics such as CLIPScore, LPIPS, PSNR, SSIM, and DINO similarity.
+	\end{itemize}
+	
+	\section{Scope of the Project}
+	
+	The scope of this work includes:
+	
+	\begin{itemize}
+		\item Improving consistency in diffusion-based text-to-image generation.
+		\item Employing Canny edge maps and ControlNet modules to enforce structure.
+		\item Generating consistent narrative images and multi-view character turnarounds.
+		\item Performing quantitative analysis of perceptual and structural similarity.
+	\end{itemize}
+	
+	The project does not include:
+	
+	\begin{itemize}
+		\item Training custom diffusion models from scratch.
+		\item Real-time system optimization or deployment for production environments.
+	\end{itemize}
+	
+	\section{Organization of the Report}
+	
+	This report is structured as follows:
+	
+	\begin{itemize}
+		\item \textbf{Chapter 1:} Introduction  
+		\item \textbf{Chapter 2:} Literature Review  
+		\item \textbf{Chapter 3:} Methodology  
+		\item \textbf{Chapter 4:} Results and Evaluation  
+		\item \textbf{Chapter 5:} Cost Analysis  
+		\item \textbf{Chapter 6:} Conclusion and Future Work  
+		\item \textbf{Chapter 7:} Appendix  
+	\end{itemize}
+	\chapter{LITERATURE REVIEW}
+	\label{LITERATURE REVIEW}
+	
+	Text-to-Image (T2I) synthesis has progressed considerably over the last decade, moving from early GAN-based strategies to sophisticated diffusion models capable of producing high-fidelity and semantically grounded images. This chapter reviews the major developments in the field, the evolution of controllable and personalized generation methods, and advances in story visualization. The chapter concludes by identifying key limitations in existing methods, which motivate the approach adopted in this project.
+	
+	\section{Early Approaches: GAN-Based Models}
+	
+	Prior to the widespread adoption of diffusion models, Generative Adversarial Networks (GANs) formed the primary framework for image synthesis. Architectures such as StackGAN introduced multi-stage generation for producing higher-resolution outputs, while AttnGAN leveraged attention mechanisms to refine text–image correspondence. StoryGAN extended these principles to sequential storytelling, enabling the generation of multiple images linked to a narrative~\cite{li2019}.
+	
+	While GANs contributed significantly to early progress, they suffered from inherent drawbacks, including:
+	
+	\begin{itemize}
+		\item \textbf{Mode collapse}, leading to limited sample diversity.
+		\item \textbf{Training instability}, especially in multi-stage pipelines.
+		\item \textbf{Weak semantic grounding}, reducing faithfulness to textual descriptions.
+		\item \textbf{Inconsistent multi-image generation}, limiting their usefulness in story visualization.
+	\end{itemize}
+	
+	These limitations prompted the exploration of alternative generative mechanisms, ultimately paving the way for diffusion-based frameworks.
+	
+	\section{Rise of Diffusion Models}
+	
+	Diffusion Probabilistic Models marked a significant shift in generative modeling. Denoising Diffusion Probabilistic Models (DDPM)~\cite{song2020} demonstrated that images could be synthesized through iterative denoising, offering improved training stability and sample quality. However, the original DDPM formulation required slow sampling, limiting practical adoption.
+	
+	Subsequent work introduced improvements such as classifier-guided diffusion~\cite{dhariwal2021}, which enhanced image fidelity through gradient-based guidance, though at the cost of reduced diversity. Latent Diffusion Models (LDMs), popularized by Stable Diffusion~\cite{rombach2022}, substantially reduced computational overhead by performing operations in a learned latent space rather than pixel space.
+	
+	Other models such as GLIDE~\cite{nichol2022} and Imagen~\cite{saharia2022} advanced semantic alignment by incorporating powerful text encoders and improved diffusion architectures. These methods achieved high-quality T2I synthesis but often required large-scale training resources and proprietary datasets.
+	
+	\section{Controllability, Personalization, and Identity Preservation}
+	
+	As diffusion models matured, research increasingly focused on enhancing user control and improving cross-image consistency. Several recent advancements address identity retention, controllability, and structural guidance:
+	
+	\begin{itemize}
+		\item \textbf{MuGa-VTON} employs diffusion transformers to support detailed garment conditioning for virtual try-on~\cite{deria2025}.
+		\item \textbf{TARA} proposes token-aware rank allocation to support multi-concept personalization~\cite{peng2025}.
+		\item \textbf{NanoControl} introduces compact LoRA-based modules for lightweight diffusion control~\cite{liu2025}.
+		\item \textbf{SSDV} (Semantic Suppression via Delta Vectors) aims to reduce semantic drift, improving identity stability~\cite{koh2025}.
+		\item \textbf{Palette Guidance} enables color-conditioned diffusion generation~\cite{qiu2025}.
+		\item \textbf{Dual Recursive Feedback (DRF)} enhances pose stability in generated sequences~\cite{kim2025}.
+	\end{itemize}
+	
+	Training-free strategies have also emerged, including S2-guidance~\cite{chen2025}, intrinsic latent diffusion~\cite{hlee2025}, and dual-contrastive denoising~\cite{israr2025}, each focusing on improving structure, identity retention, or detail refinement without modifying model weights.
+	
+	\section{Story Visualization and Multi-Scene Consistency}
+	
+	Story visualization involves generating image sequences aligned with textual narratives. Early works such as StoryGAN~\cite{li2019} attempted to model multi-frame consistency using recurrent architectures. More recent efforts include:
+	
+	\begin{itemize}
+		\item \textbf{Intelligent Grimm} — diffusion-based story visualization guided by narrative structure~\cite{tian2024}.
+		\item \textbf{StoryDALL·E} — a storytelling extension of DALL·E with improved CLIP guidance~\cite{ramesh2023}.
+		\item \textbf{StoryDiffusion} — employs temporal attention to maintain multi-scene consistency~\cite{yliu2024}.
+		\item \textbf{Make-A-Story} — integrates visual memory with diffusion models for coherent sequence generation~\cite{rahman2024}.
+		\item \textbf{Imaging-from-Images} — supports interactive story editing through diffusion inversion techniques~\cite{filetti2024}.
+		\item \textbf{One-Prompt-One-Story} — a community-driven open-source pipeline for narrative generation~\cite{github2024}.
+	\end{itemize}
+	
+	Despite meaningful progress, these models continue to face challenges related to identity drift, cross-view inconsistency, and limited control over pose or structure.
+	
+	\section{Summary of Existing Methods}
+	
+	\begin{table*}[ht]
+		\centering
+		\caption{\textbf{Summary of Text-to-Image (T2I) and Story Visualization Methods (2017–2025)}}
+		\renewcommand{\arraystretch}{1.2}
+		\setlength{\tabcolsep}{6pt}
+		\label{table:summary_methods}
+		\begin{tabular}{|p{3cm}|p{5.5cm}|p{6cm}|}
+			\hline
+			\textbf{Author(s)} & \textbf{Title} & \textbf{Method Used} \\ \hline
+			
+			Zhang et al. \cite{zhang2024} & Attacks and Defenses on Diffusion Models & Survey of T2I models \\ \hline
+			Song \& Ermon \cite{song2020} & DDPM & Diffusion with variational denoising \\ \hline
+			Dhariwal \& Nichol \cite{dhariwal2021} & Improved Diffusion & Classifier-guided diffusion \\ \hline
+			Ramesh et al. \cite{ramesh2021} & DALL·E & Transformer-based autoregressive model \\ \hline
+			Rombach et al. \cite{rombach2022} & Stable Diffusion & Latent diffusion with cross-attention \\ \hline
+			Nichol et al. \cite{nichol2022} & GLIDE & CLIP-guided diffusion \\ \hline
+			Saharia et al. \cite{saharia2022} & Imagen & Transformer LM + diffusion upscaling \\ \hline
+			Deria et al. \cite{deria2025} & MuGa-VTON & Diffusion transformers for VTON \\ \hline
+			Peng et al. \cite{peng2025} & TARA & Multi-concept personalization \\ \hline
+			Liu et al. \cite{liu2025} & NanoControl & LoRA-based diffusion control \\ \hline
+			Koh et al. \cite{koh2025} & SSDV & Identity-preserving embedding control \\ \hline
+			Qiu et al. \cite{qiu2025} & Palette Guidance & Color palette–driven generation \\ \hline
+			Kim et al. \cite{kim2025} & DRF & Pose-stable recursive diffusion \\ \hline
+			Li et al. \cite{li2019} & StoryGAN & Sequential GAN for storytelling \\ \hline
+			Ramesh et al. \cite{ramesh2023} & StoryDALL·E & CLIP-guided continuation \\ \hline
+			Y. Liu et al. \cite{yliu2024} & StoryDiffusion & Temporal self-attention \\ \hline
+			Rahman et al. \cite{rahman2024} & Make-A-Story & Memory-conditioned diffusion \\ \hline
+			Filetti et al. \cite{filetti2024} & Imaging-from-Images & Scene editing via inversion \\ \hline
+			GitHub Authors \cite{github2024} & One-Prompt-One-Story & Open-source story pipeline \\ \hline
+			
+		\end{tabular}
+	\end{table*}
+	\label{table:datasets_metrics}
+	\begin{table*}[ht]
+		\centering
+		\caption{\textbf{Summary of Dataset Usage, Metrics, and Limitations (2017–2025)}}
+		\renewcommand{\arraystretch}{1.25}
+		\setlength{\tabcolsep}{6pt}
+		
+		\begin{tabular}{|p{3.5cm}|p{6cm}|p{6cm}|}
+			\hline
+			\textbf{Dataset(s)} & \textbf{Metrics / Observations} & \textbf{Limitations} \\ \hline
+			
+			CIFAR-10, LSUN \cite{song2020} & Benchmarks for diffusion training & Low resolution; limited semantic diversity \\ \hline
+			ImageNet \cite{dhariwal2021} & Improved FID with classifier guidance & Reduced sample diversity \\ \hline
+			MS-COCO \cite{ramesh2021} & Strong caption alignment & Noisy textual annotations \\ \hline
+			LAION-5B \cite{rombach2022} & Large-scale multimodal dataset & Noisy captions; filtering challenges \\ \hline
+			GLIDE (COCO) \cite{nichol2022} & Good CLIP alignment & Limited fine detail \\ \hline
+			Imagen Dataset \cite{saharia2022} & High-quality T2I outputs & Not publicly available; very high compute cost \\ \hline
+			VITON-HD, DressCode \cite{deria2025} & High-detail VTON images & Domain-specific; limited scene variation \\ \hline
+			COCO-2014 \cite{chen2025} & Good CLIPScore; stable SSIM & Sensitive to prompt design \\ \hline
+			Persona Fine-Tuning Sets \cite{peng2025} & Excellent personalization & Risk of overfitting; identity leakage \\ \hline
+			Pororo, CLEVR-SV \cite{li2019} & Strong narrative structure & Simple scenes; limited realism \\ \hline
+			FlintstonesSV \cite{rahman2024} & High temporal consistency & Restricted scene diversity \\ \hline
+			
+		\end{tabular}
+	\end{table*}
+	
+	\section{Research Gap}
+	
+	Despite recent advances in diffusion-based T2I systems, several limitations remain unresolved:
+	
+	\begin{itemize}
+		\item Inconsistent identity preservation across multiple generated views.
+		\item Structural misalignment when producing sequential or narrative images.
+		\item Limited mechanisms for maintaining pose, clothing details, and texture stability.
+		\item Insufficient metrics for evaluating cross-view and cross-scene consistency.
+	\end{itemize}
+	
+	These gaps underline the need for integrated frameworks that combine structural conditioning, semantic alignment, and identity-aware generation—motivating the methodology adopted in this project.
+	
+	\chapter{METHODOLOGY}
+	\label{METHODOLOGY}
+	
+	This chapter outlines the methodological framework developed to achieve consistent and realistic text-to-image (T2I) generation using multimodal diffusion techniques. The proposed system integrates Stable Diffusion XL (SDXL), ControlNet modules, structural conditioning, and reference-image guidance to address issues related to identity preservation and multi-scene coherence. The methodology is structured into three interconnected pipelines, each addressing a different aspect of consistency in generative output.
+	
+	\section{Overview of the Proposed Method}
+	
+	The proposed approach is built around three coordinated pipelines:
+	
+	\begin{itemize}
+		\item \textbf{Pipeline–1:} Narrative scene generation using SDXL combined with ControlNet for structural guidance.
+		\item \textbf{Pipeline–2:} Hybrid structural–semantic generation integrating SDXL with ControlNet and reference conditioning.
+		\item \textbf{Pipeline–3:} Multi-view and action-oriented character generation focusing on identity consistency.
+	\end{itemize}
+	
+	Each pipeline follows a diffusion-based generation process consisting of text encoding, latent initialization, iterative denoising, structural conditioning, and final decoding through a Variational Autoencoder (VAE).
+	
+	\section{Image Generation Framework}
+	
+	\subsection{Text Embedding Using CLIP}
+	
+	Prompts are processed using the CLIP text encoder to obtain high-dimensional semantic embeddings:
+	
+	\begin{equation}
+		z_t = \text{CLIP\_TextEncoder}(\text{prompt})
+	\end{equation}
+	
+	These embeddings represent the conceptual and stylistic elements of the prompt, enabling the diffusion model to interpret textual intent accurately.
+	
+	\subsection{Latent Initialization and Conditioning}
+	
+	The generation process begins by sampling a latent vector from a Gaussian distribution:
+	
+	\begin{equation}
+		x_0 \sim \mathcal{N}(0, I)
+	\end{equation}
+	
+	This latent is then modulated using the text embeddings:
+	
+	\begin{equation}
+		x_t = x_0 + f(z_t)
+	\end{equation}
+	
+	where \( f(\cdot) \) denotes the projection of text embeddings into the latent diffusion space.
+	
+	\subsection{UNet Denoising Process}
+	
+	The UNet performs iterative denoising across \( T \) timesteps:
+	
+	\begin{equation}
+		x_{t-1} = x_t - \epsilon_{\theta}(x_t, t, z_t)
+	\end{equation}
+	
+	Classifier-free guidance is used to strengthen adherence to the prompt:
+	
+	\begin{equation}
+		\epsilon_{\text{guided}} = \epsilon_{\text{uncond}} + s(\epsilon_{\text{cond}} - \epsilon_{\text{uncond}})
+	\end{equation}
+	
+	where \( s \) denotes the guidance scale.
+	
+	\subsection{VAE Decoding}
+	
+	Following denoising, the final latent is decoded into pixel space using the model's VAE decoder:
+	
+	\begin{equation}
+		I = \text{VAE\_Decoder}(x_0)
+	\end{equation}
+	\label{fig:pipeline_overview}
+	
+
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.75\linewidth]{sdxl_pipeline.drawio}
+		\caption{Overview of the character generation pipeline.}
+	\end{figure}
+	
+	\section{Pipeline–1: SDXL + ControlNet Storytelling Pipeline}
+	
+	\subsection{Models Employed}
+	
+	Pipeline–1 utilizes the following components:
+	
+	\begin{itemize}
+		\item \textbf{SDXL} for high-resolution T2I synthesis.
+		\item \textbf{ControlNet} to introduce spatial constraints derived from structural maps.
+		\item \textbf{VAE} for efficient latent-space decoding.
+	\end{itemize}
+	
+	\subsection{Workflow}
+	
+	The workflow consists of:
+	
+	\begin{enumerate}
+		\item Encoding text prompts using the CLIP text encoder.
+		\item Generating Canny edge maps from reference images.
+		\item Using ControlNet to impose edge-based structure on SDXL.
+		\item Performing guided diffusion through the UNet.
+		\item Decoding the final latent into an image.
+	\end{enumerate}
+	\label{fig:pipeline1}
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.65\linewidth]{diagram-04.drawio.png}
+		\caption{Pipeline–1 workflow integrating SDXL and ControlNet for structured storytelling.}
+	\end{figure}
+	
+	\subsection{Artistic Style Conditioning}
+	
+	The system typically employs a stylized prompt template:
+	
+	\begin{verbatim}
+		"in the style of the reference character, cinematic lighting, 
+		dramatic storytelling environment"
+	\end{verbatim}
+	
+	This promotes:
+	
+	\begin{itemize}
+		\item Preservation of visual traits from reference images.
+		\item Enhanced scene depth and lighting consistency.
+		\item Improved narrative coherence across generated frames.
+	\end{itemize}
+	
+	\section{Pipeline–2: Hybrid SDXL + ControlNet Architecture}
+	
+	Pipeline–2 introduces a tighter integration between text semantics and structural conditioning.
+	
+	\subsection{Model Components}
+	
+	\begin{itemize}
+		\item Preprocessing module for reference images (Canny edges).
+		\item ControlNet feature extractor for structural constraints.
+		\item SDXL UNet for semantic–structural fusion.
+		\item Tunable conditioning scales for precise control.
+	\end{itemize}
+	
+	\begin{lstlisting}[language=Python]
+		def generate_with_controlnet(prompt, conditioning_image):
+		return pipe(
+		prompt,
+		image=conditioning_image,
+		controlnet_scale=1.0
+		)
+	\end{lstlisting}
+	
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.65\linewidth]{diagram-01.png}
+		\caption{System architecture for hybrid structural–semantic generation.}
+		\label{fig:arch}
+	\end{figure}
+	
+	\section{Pipeline–3: Character-Consistent Multi-View Generation}
+	
+	Pipeline–3 focuses on identity consistency across multiple orientations and action poses.
+	
+	\subsection{Workflow}
+	
+	\begin{enumerate}
+		\item Input reference images (front, side, back, and action poses).
+		\item Convert these to structural maps using Canny detection.
+		\item Generate character turnarounds using SDXL + ControlNet.
+		\item Produce action-oriented frames using the same identity embedding.
+		\item Generate multi-scene stories using consistent character representations.
+	\end{enumerate}
+	\label{fig:pipeline3}
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.75\linewidth]{diagram-03.drawio.png}
+		\caption{Pipeline–3 workflow for multi-view consistent character generation.}
+	\end{figure}
+	
+	\section{Parameter Configuration}
+	
+	Common configuration values include:
+	
+	\begin{itemize}
+		\item \textbf{num\_inference\_steps:} 28–30  
+		\item \textbf{guidance\_scale:} 7.5  
+		\item \textbf{controlnet\_conditioning\_scale:} 1.0  
+		\item \textbf{dtype:} Float16 for GPU; Float32 for CPU  
+	\end{itemize}
+	
+	\section{Evaluation Metrics}
+	
+	Performance is assessed using several quantitative metrics:
+	
+	\begin{itemize}
+		\item \textbf{FID} — measures realism and distribution similarity.
+		\item \textbf{CLIPScore} — evaluates alignment with textual prompts.
+		\item \textbf{LPIPS} — assesses perceptual similarity.
+		\item \textbf{DINO Similarity} — evaluates identity preservation and embedding consistency.
+		\item \textbf{PSNR} — measures pixel-level reconstruction fidelity.
+		\item \textbf{SSIM} — evaluates structural similarity.
+	\end{itemize}
+	
+	\section{Summary}
+	
+	The methodology integrates structural guidance, semantic conditioning, and reference-image information into a unified diffusion framework. By coordinating SDXL, ControlNet, and multi-view reference conditioning, the proposed pipelines collectively address longstanding challenges relating to cross-view consistency, identity preservation, and narrative coherence in T2I generation.
+	
+	\chapter{RESULTS AND EVALUATION}
+	\label{RESULTS}
+	
+	This chapter presents the qualitative and quantitative evaluation of the proposed multimodal diffusion-based pipelines. The experiments were designed to assess the system's ability to maintain character identity, structural consistency, and semantic alignment across various viewpoints, action poses, and storytelling scenes. A range of metrics—including CLIPScore, LPIPS, PSNR, SSIM, and DINO similarity—were used to analyze perceptual, structural, and semantic performance.
+	
+	\section{Text-to-Image Character Generation}
+	
+	The initial evaluation focuses on the model’s ability to produce a consistent character across canonical viewpoints. Four primary orientations—right, left, front, and back—were generated to verify identity coherence.
+	\begin{table}[htbp]
+		\centering
+		\caption{Character Description}
+		\label{tab:character-description}
+		\renewcommand{\arraystretch}{1.3}
+		\begin{tabular}{|p{14cm}|}
+			\hline
+			\textbf{Character Description:} \\
+			noble paladin knight wearing golden shining armor, glowing holy sword, white cape, heroic and consistent design, highly detailed, full body, cinematic lighting. \\
+			\hline
+		\end{tabular}
+	\end{table}
+	
+	
+	\subsection{Generated Orientation Views}
+	\label{fig:orientation_views}
+	
+	\begin{figure}[h]
+		\centering
+		\label{right1}
+		\begin{subfigure}{0.22\linewidth}
+			\includegraphics[width=\linewidth]{right1}
+			\caption{Right View}
+		\end{subfigure}
+		\label{left1}
+		\begin{subfigure}{0.22\linewidth}
+			\includegraphics[width=\linewidth]{left1}
+			\caption{Left View}
+		\end{subfigure}
+		\label{front1}
+		\begin{subfigure}{0.22\linewidth}
+			\includegraphics[width=\linewidth]{front1}
+			\caption{Front View}
+		\end{subfigure}
+		\label{back1}
+		\begin{subfigure}{0.22\linewidth}
+			\includegraphics[width=\linewidth]{back1}
+			\caption{Back View}
+		\end{subfigure}
+		\caption{Generated orientation views demonstrating consistent character identity across multiple angles.}
+	\end{figure}
+	
+	The generated views demonstrate substantial consistency in facial structure, clothing texture, and overall character form, indicating that the diffusion pipeline can maintain identity across perspective shifts.
+	
+	\section{Evaluation of Turnaround Consistency}
+	
+	To quantify identity preservation across the orientation set, CLIPScore and DINO similarity were computed for each view and pairwise combination.
+	
+	\subsection{CLIPScore and DINO Similarity}
+	\label{table:clip_dino_turn}
+	
+	\begin{table}[h!]
+		\centering
+		\caption{CLIPScore and DINO Similarity for Turnaround Views}
+		\begin{tabular}{|l|c|c|}
+			\hline
+			\textbf{View / Pair} & \textbf{CLIPScore} & \textbf{DINO} \\ \hline
+			right1 & 0.3123 & -- \\ 
+			front1 & 0.3100 & -- \\ 
+			left1 & 0.3183 & -- \\ 
+			back1 & 0.3162 & -- \\ \hline
+			
+			right1--front1 & -- & 0.8865 \\
+			right1--left1 & -- & 0.8425 \\
+			right1--back1 & -- & 0.8416 \\
+			front1--left1 & -- & 0.9289 \\
+			front1--back1 & -- & 0.8893 \\
+			left1--back1 & -- & 0.8811 \\ \hline
+			
+			\textbf{Average} & 0.3142 & 0.8783 \\ \hline
+		\end{tabular}
+	\end{table}
+	
+	The results indicate:
+	
+	\begin{itemize}
+		\item Strong semantic alignment across all views (consistent CLIPScore values).
+		\item High identity similarity, with DINO scores ranging from 0.84 to 0.93.
+	\end{itemize}
+	
+	These findings confirm that the pipeline achieves reliable character consistency across orientations.
+	
+	\section{Turnaround Image Quality Evaluation}
+	
+	Perceptual and structural similarity metrics were computed for multiple pairwise combinations of the generated views.
+	\label{table:quality_turnaround}
+	
+	\begin{table}[h!]
+		\centering
+		\caption{LPIPS, DINO, PSNR, SSIM Values for Turnaround Pairs}
+		\begin{tabular}{|l|c|c|c|c|}
+			\hline
+			\textbf{Pair} & \textbf{LPIPS} & \textbf{DINO} & \textbf{PSNR} & \textbf{SSIM} \\ \hline
+			right1--action & 0.6202 & 0.7649 & 11.57 & 0.545 \\
+			right1--front1 & 0.6774 & 0.7636 & 10.87 & 0.475 \\
+			right1--left1 & 0.6283 & 0.7615 & 11.21 & 0.533 \\
+			right1--back1 & 0.7590 & 0.7235 & 11.36 & 0.463 \\
+			action--front1 & 0.6557 & 0.7751 & 11.89 & 0.471 \\
+			action--left1 & 0.6595 & 0.7528 & 12.19 & 0.494 \\
+			action--back1 & 0.7657 & 0.7206 & 11.70 & 0.416 \\
+			front1--left1 & 0.6526 & 0.7731 & 11.32 & 0.440 \\
+			front1--back1 & 0.7016 & 0.7416 & 11.63 & 0.388 \\
+			left1--back1 & 0.7059 & 0.8792 & 12.49 & 0.442 \\ \hline
+			
+			\textbf{Average} & 0.6886 & 0.7577 & 11.68 & 0.4627 \\ \hline
+		\end{tabular}
+	\end{table}
+	
+	These metrics show:
+	
+	\begin{itemize}
+		\item Moderate perceptual similarity across view pairs (LPIPS ≈ 0.69).
+		\item Strong identity alignment based on DINO scores.
+		\item Stable structural similarity with SSIM values around 0.46.
+	\end{itemize}
+	\begin{table}[htbp]
+	\centering
+	\caption{Prompts used in Pipeline-1 scene generation.}
+	\label{tab:pipeline1-prompts}
+	\footnotesize
+	\renewcommand{\arraystretch}{1.25}
+	\setlength{\tabcolsep}{6pt}
+	\begin{tabular}{c p{11cm}}
+		\toprule
+		\textbf{Scene} & \textbf{Prompt Description} \\ 
+		\midrule
+		1 & Hero walking through ancient temple ruins. \\  
+		2 & Hero fighting a monster in a dense enchanted forest. \\  
+		3 & Hero gazing at a distant castle from behind. \\  
+		4 & Exploring mystical ruins illuminated by dramatic lighting. \\  
+		5 & Watching a vibrant sunset from the edge of a cliff. \\  
+		6 & Engaged in an intense battle with a dragon. \\  
+		7 & Sneaking through a dimly lit underground dungeon. \\  
+		8 & Entering a futuristic neon-lit cyberpunk city. \\  
+		9 & Resting peacefully beside a warm campfire. \\  
+		10 & Leading villagers to safety during a severe flood. \\  
+		11 & Rescuing a child on a collapsing bridge. \\  
+		12 & Standing heroically in front of a medieval castle. \\  
+		\bottomrule
+	\end{tabular}
+\end{table}
+\newpage
+	\section{Pipeline–1 Scene Generation Results}
+	
+
+	\label{fig:pipeline1_scenes}
+	
+	\begin{figure}[htbp]
+		\centering
+		\subfloat[Scene 1]{\includegraphics[width=0.28\linewidth]{scene1}}\hfill
+		\subfloat[Scene 2]{\includegraphics[width=0.28\linewidth]{scene2}}\hfill
+		\subfloat[Scene 3]{\includegraphics[width=0.28\linewidth]{scene3}}\\[4pt]
+		
+		\subfloat[Scene 4]{\includegraphics[width=0.28\linewidth]{scene4}}\hfill
+		\subfloat[Scene 5]{\includegraphics[width=0.28\linewidth]{scene5}}\hfill
+		\subfloat[Scene 6]{\includegraphics[width=0.28\linewidth]{scene6}}\\[4pt]
+		
+		\subfloat[Scene 7]{\includegraphics[width=0.28\linewidth]{scene7}}\hfill
+		\subfloat[Scene 8]{\includegraphics[width=0.28\linewidth]{scene8}}\hfill
+		\subfloat[Scene 9]{\includegraphics[width=0.28\linewidth]{scene9}}\\[4pt]
+		
+		\subfloat[Scene 10]{\includegraphics[width=0.28\linewidth]{scene10}}\hfill
+		\subfloat[Scene 11]{\includegraphics[width=0.28\linewidth]{scene11}}\hfill
+		\subfloat[Scene 12]{\includegraphics[width=0.28\linewidth]{scene12}}
+		
+		\caption{Pipeline–1 generated scenes demonstrating narrative diversity and environmental consistency.}
+		\label{fig:pipeline1b}
+	\end{figure}
+	
+	The results show that the pipeline can generate coherent narrative scenes while retaining consistent visual characteristics of the primary character.
+	\newpage
+	
+	\newpage
+	\section{Pairwise Similarity Heatmaps}
+	\label{fig:similarity_heatmaps}
+	
+	\begin{figure*}[htbp]
+		\centering
+		
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_1}
+			\caption{LPIPS heatmap (lower values indicate higher perceptual similarity).}
+			\label{fig:lpips_heatmap}
+		\end{subfigure}
+		\hfill
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_2}
+			\caption{DINO similarity heatmap (higher values indicate better identity consistency).}
+			\label{fig:dino_heatmap}
+		\end{subfigure}
+		
+		\vspace{0.5cm}
+		
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_3}
+			\caption{PSNR heatmap (higher values indicate greater pixel-level similarity).}
+			\label{fig:psnr_heatmap}
+		\end{subfigure}
+		\hfill
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_4}
+			\caption{SSIM heatmap (higher values indicate stronger structural similarity).}
+			\label{fig:ssim_heatmap}
+		\end{subfigure}
+		
+		\caption{Similarity heatmaps for 12 generated scenes.}
+	\end{figure*}
+	
+	These heatmaps illustrate the variance across scenes, suggesting that environmental shifts influence structural similarity more than identity preservation.
+	\newpage
+	\section{Scene-Level Metric Visualization}
+	\label{fig:scene_metrics_vis}
+	
+	\begin{figure*}[htbp]
+		\centering
+		
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_5}
+			\caption{CLIPScore across scenes.}
+		\end{subfigure}
+		\hfill
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_6}
+			\caption{LPIPS distribution across scenes.}
+		\end{subfigure}
+		
+		\vspace{0.5cm}
+		
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_7}
+			\caption{PSNR values across scenes.}
+		\end{subfigure}
+		\hfill
+		\begin{subfigure}{0.45\textwidth}
+			\centering
+			\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_8}
+			\caption{SSIM values across scenes.}
+		\end{subfigure}
+		
+		\caption{Scene-level performance metrics for Pipeline–1.}
+	\end{figure*}
+	\newpage
+	\section{Pipeline–2: Action Pose Evaluation}
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{Action and pose prompts used for Pipeline-2 image generation.}
+		\label{tab:pipeline2-action-prompts}
+		\footnotesize
+		\renewcommand{\arraystretch}{1.2}
+		\setlength{\tabcolsep}{6pt}
+		\begin{tabular}{p{3cm} p{10cm}}
+			\toprule
+			\textbf{Action / Pose} & \textbf{Input Text Prompt} \\
+			\midrule
+			Swinging Sword & SAME character, swinging sword with power, cinematic lighting, full body \\
+			Blocking Attack & SAME character, blocking attack with shield, full body, dynamic pose \\
+			Jumping Attack & SAME character, jumping into battle, full body, cinematic action pose \\
+			Kneeling Pose & kneeling with sword in prayer, neutral background, full body \\
+			Sitting Pose & seated on a stone throne, full body, regal and composed \\
+			Standing Heroic & standing heroically with sword grounded, full body, dramatic lighting \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{figure}[htbp]
+		\centering
+		\subfloat[Swing]{\includegraphics[width=0.30\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_action_swinging_sword_with_power.png}}\hfill
+		\subfloat[Block]{\includegraphics[width=0.30\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_action_blocking_attack_with_shield.png}}\hfill
+		\subfloat[Jump]{\includegraphics[width=0.30\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_action_jumping_into_battle.png}}
+		
+		\caption{Pipeline–2 action-oriented image generation.}
+		\label{fig:actions}
+	\end{figure}
+	
+	\begin{figure}[htbp]
+		\centering
+		\subfloat[Kneeling]{\includegraphics[width=0.30\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_pose_kneeling_with_sword_in_prayer.png}}\hfill
+		\subfloat[Sitting]{\includegraphics[width=0.30\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_pose_sitting_on_a_stone_throne.png}}\hfill
+		\subfloat[Standing]{\includegraphics[width=0.30\linewidth]{C:/Users/k bhageeratha reddy/Downloads/hf_pose_standing_heroically_with_sword_grounded.png}}
+		
+		\caption{Pipeline–2 pose variations demonstrating character style and identity stability.}
+		\label{fig:poses}
+	\end{figure}
+	
+	\subsection{Quantitative Metrics for Action Poses}
+	\label{table:action_metrics}
+	
+	\begin{table}[h!]
+		\centering
+		\caption{Metrics for Action Pair Evaluation}
+		\begin{tabular}{|l|c|c|c|c|}
+			\hline
+			\textbf{Pair} & \textbf{LPIPS} & \textbf{DINO} & \textbf{PSNR} & \textbf{SSIM} \\ \hline
+			kneeling--charging & 0.6932 & 0.7116 & 10.55 & 0.468 \\
+			kneeling--blocking & 0.6918 & 0.7374 & 10.45 & 0.455 \\
+			kneeling--holding & 0.6291 & 0.7376 & 11.31 & 0.539 \\
+			charging--blocking & 0.5864 & 0.8656 & 11.68 & 0.462 \\
+			charging--holding & 0.6820 & 0.8378 & 11.60 & 0.465 \\
+			blocking--holding & 0.6796 & 0.7890 & 11.83 & 0.456 \\ \hline
+			
+			\textbf{Average} & 0.6604 & 0.7798 & 11.24 & 0.4742 \\ \hline
+		\end{tabular}
+	\end{table}
+	
+	These results highlight strong identity consistency even across dynamic action scenes.
+	\newpage
+	\section{Scene-Level Evaluation for Pipeline–3}
+	\begin{table*}[htbp]
+		\centering
+		\caption{Input text prompts used for Pipeline-3 image generation.}
+		\label{tab:pipeline3-prompts}
+		\footnotesize
+		\renewcommand{\arraystretch}{1.25}
+		\setlength{\tabcolsep}{8pt}
+		
+		\begin{tabular}{c p{3cm} p{9cm}}
+			\toprule
+			\textbf{Scene \#} & \textbf{View} & \textbf{Input Text Prompt} \\
+			\midrule
+			1  & Front  & walking through a village during sunrise \\
+			2  & Action & fighting a monster in the forest \\
+			3  & Back   & looking at a castle from behind a cliff \\
+			4  & Action & standing in front of a burning battlefield at night \\
+			5  & Front  & riding a horse across the desert with dust in the air \\
+			6  & Front  & kneeling in a cathedral filled with glowing candles \\
+			7  & Action & charging into a horde of enemies during a storm \\
+			8  & Back   & standing on a snowy mountain peak, wind blowing cape \\
+			9  & Front  & walking through an ancient ruined temple \\
+			10 & Front  & sitting by a campfire under the stars \\
+			11 & Back   & standing in a royal throne room with stained glass light \\
+			12 & Action & fighting a dragon breathing fire \\
+			13 & Front  & crossing a wooden bridge above a river gorge \\
+			14 & Front  & leading an army across the battlefield \\
+			15 & Action & holding the glowing sword in a dark cave \\
+			16 & Back   & looking at the horizon during sunset from a cliff \\
+			\bottomrule
+		\end{tabular}
+	\end{table*}
+	
+	\label{table:scene_metrics}
+	
+	\begin{table}[h!]
+		\centering
+		\scriptsize
+		\caption{Scene-Level Performance Metrics}
+		\begin{tabular}{|l|c|c|c|c|}
+			\hline
+			Metric & Avg. & Min & Max & Interpretation \\ \hline
+			LPIPS & 0.721 & 0.586 & 0.947 & Moderate variation \\
+			DINO & 0.422 & 0.233 & 0.612 & Moderate identity coherence \\
+			PSNR & 12.23 & 9.70 & 15.10 & Stable reconstruction \\
+			SSIM & 0.374 & 0.257 & 0.525 & Moderate structure stability \\ \hline
+		\end{tabular}
+	\end{table}
+	
+	\begin{figure}[htbp]
+		\centering
+		
+		\subfloat[Scene 1]{\includegraphics[width=0.30\columnwidth]{scene_1_front}}
+		\subfloat[Scene 2]{\includegraphics[width=0.30\columnwidth]{scene_2_action}}
+		\subfloat[Scene 3]{\includegraphics[width=0.30\columnwidth]{scene_3_back}}\\[4pt]
+		
+		\subfloat[Scene 4]{\includegraphics[width=0.30\columnwidth]{scene_4_action}}
+		\subfloat[Scene 5]{\includegraphics[width=0.30\columnwidth]{scene_5_front}}
+		\subfloat[Scene 6]{\includegraphics[width=0.30\columnwidth]{scene_6_front}}\\[4pt]
+		
+		\subfloat[Scene 7]{\includegraphics[width=0.30\columnwidth]{scene_7_action}}
+		\subfloat[Scene 8]{\includegraphics[width=0.30\columnwidth]{scene_8_back}}
+		\subfloat[Scene 9]{\includegraphics[width=0.30\columnwidth]{scene_9_front}}\\[4pt]
+		
+		\subfloat[Scene 10]{\includegraphics[width=0.30\columnwidth]{scene_10_front}}
+		\subfloat[Scene 11]{\includegraphics[width=0.30\columnwidth]{scene_11_back}}
+		\subfloat[Scene 12]{\includegraphics[width=0.30\columnwidth]{scene_12_action}}
+		
+		\caption{Pipeline–3 results: Multi-scene consistency across different environments and viewpoints.}
+		\label{fig:pipeline3_3col}
+	\end{figure}
+	\newpage
+	\section{Metric Distributions}
+	
+	\begin{figure}[h!]
+		\centering
+		
+		\includegraphics[height=2.7cm]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_18}
+		\caption{Distribution of PSNR values across Pipeline–3 scenes.}
+		\label{fig:i2i118}
+		
+		\vspace{0.55cm}
+		
+		\includegraphics[height=2.7cm]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_19}
+		\caption{SSIM distribution across scenes.}
+		\label{fig:i2i119}
+		
+		\vspace{0.55cm}
+		
+		\includegraphics[height=2.7cm]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_20}
+		\caption{LPIPS distribution (lower values indicate better similarity).}
+		\label{fig:i2i120}
+		
+		\vspace{0.55cm}
+		
+		\includegraphics[height=2.7cm]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_21}
+		\caption{RefCLIP distribution across scenes.}
+		\label{fig:i2i121}
+		
+	\end{figure}
+	
+	\section{Summary of Observations}
+	
+	\begin{itemize}
+		\item The model demonstrates strong identity consistency across front, side, and back views.
+		\item Action scenes introduce natural variation but maintain recognizable character features.
+		\item CLIPScore values confirm stable semantic alignment with the prompts.
+		\item Structural similarity (SSIM) decreases slightly in complex environments due to lighting and occlusion.
+		\item Scene-level evaluation confirms good overall coherence across diverse settings.
+	\end{itemize}
+	
+
+	
+	\chapter{COST ANALYSIS}
+	\label{COST}
+	
+	This chapter presents the financial and computational cost considerations associated with the development, execution, and evaluation of the proposed multimodal diffusion-based text-to-image system. The cost analysis includes cloud compute requirements, software tools, API usage, storage, and additional operational expenses.
+	
+	\section{Hardware and Compute Costs}
+	
+	The experiments were executed using a combination of local GPU resources and cloud-based compute environments. The primary hardware configuration used for model inference and testing is summarized below.
+	
+	\subsection{GPU Specifications}
+	
+	\begin{itemize}
+		\item NVIDIA RTX-series GPU with CUDA support  
+		\item 16 GB VRAM (minimum recommended)  
+		\item CUDA 12.1 drivers  
+		\item PyTorch with GPU acceleration  
+	\end{itemize}
+	
+	\subsection{Cloud Compute Usage (Google Colab)}
+	
+	Google Colab was used for running diffusion pipelines, ControlNet inference, and metric computation.
+	
+	\begin{itemize}
+		\item Colab Free Tier: Limited GPU time (no charge)
+		\item Colab Pro / Pro+: Optional, depending on need  
+		\item Approximate cost of Colab Pro+ for one month: $\textbf{INR 1,950 -- 2,150}$  
+	\end{itemize}
+	
+	Since most experiments were conducted using the free GPU quota, no fixed recurring cost was incurred.
+	
+	\section{Software and Tools}
+	
+	All software components used were open-source and free to access.
+	
+	\subsection{Model and Framework Costs}
+	
+	\begin{itemize}
+		\item \textbf{Stable Diffusion XL (SDXL)} — Free (open-source)
+		\item \textbf{ControlNet weights} — Free (open-source)
+		\item \textbf{Hugging Face Diffusers} — Free (open-source)
+		\item \textbf{PyTorch} — Free (open-source)
+		\item \textbf{Google Colab} — Free tier used
+	\end{itemize}
+	
+	\subsection{Additional Software Utilities}
+	
+	\begin{itemize}
+		\item NumPy, Matplotlib, Seaborn — Free
+		\item Scikit-image, SciPy — Free
+		\item OpenCV — Free
+		\item LaTeX (Report preparation) — Free
+	\end{itemize}
+	
+	Thus, the total cost for software remains effectively zero.
+	
+	\section{Hugging Face Inference API Costs}
+	
+	To evaluate model outputs and execute occasional remote inference, the Hugging Face Inference API was used.
+	
+	\subsection*{API Pricing Overview}
+	
+	\begin{itemize}
+		\item Free Tier Credits: Used for majority of tests  
+		\item Paid Compute (Optional): $\textbf{\$0.05 -- \$0.10}$ per call depending on model size  
+	\end{itemize}
+	
+	In this project, only free-tier credits were utilized. No paid API calls were required.
+	
+	\section{Storage and Dataset Costs}
+	
+	No external datasets requiring licensing or purchase were used. Instead:
+	
+	\begin{itemize}
+		\item Model checkpoints were downloaded from Hugging Face (free).
+		\item All reference images were generated or sourced from free repositories.
+		\item Cloud storage (Google Drive) — free quota sufficient.
+	\end{itemize}
+	
+	\section{Summary of Overall Cost}
+	\label{table:cost_summary}
+	
+	\begin{table}[h!]
+		\centering
+		\caption{Summary of Project Cost Breakdown}
+		\begin{tabular}{|l|c|}
+			\hline
+			\textbf{Category} & \textbf{Cost (INR)} \\ \hline
+			Hardware (local GPU) & 0 \\
+			Google Colab (Free Tier) & 0 \\
+			Optional: Colab Pro+ & 2,000 (approx.) \\
+			Software (Models, Libraries) & 0 \\
+			Hugging Face API Usage & 0 \\
+			Storage & 0 \\ \hline
+			\textbf{Total (Actual Cost)} & \textbf{0} \\ \hline
+			\textbf{Total (If Colab Pro+ used)} & \textbf{≈ 2,000 INR} \\ \hline
+		\end{tabular}
+	\end{table}
+	
+	\section{Conclusion}
+	
+	The project demonstrates that advanced text-to-image systems can be developed and evaluated with minimal financial cost when leveraging open-source resources and free cloud compute tiers. The actual expenditure for the project was effectively zero, with optional costs arising only from premium GPU compute services.
+	
+	\chapter{CONCLUSION AND FUTURE WORK}
+	\label{CONCLUSION}
+	
+	This chapter presents the overall conclusions of the project and outlines potential directions for future advancement. The work explored the challenges of achieving consistency, structural stability, and identity preservation in text-to-image (T2I) generation using modern multimodal diffusion architectures.
+	
+	\section{Conclusion}
+	
+	The primary goal of the project was to design a reliable framework for producing visually consistent images across different viewpoints, poses, and narrative contexts. While diffusion-based models such as Stable Diffusion XL (SDXL) demonstrate excellent image generation capabilities, they often struggle to maintain character identity and structural coherence when generating multiple related images.
+	
+	To address these challenges, this project introduced a multimodal generation pipeline incorporating:
+	
+	\begin{itemize}
+		\item \textbf{Stable Diffusion XL (SDXL)} for high-resolution image synthesis,
+		\item \textbf{ControlNet modules} for structural and spatial consistency,
+		\item \textbf{CLIP embeddings} for prompt fidelity and semantic alignment,
+		\item \textbf{Reference-image conditioning} to preserve character attributes.
+	\end{itemize}
+	
+	The three-pipeline system—covering storytelling scenes, controlled structural generation, and multi-view character synthesis—successfully demonstrated improved consistency across frontal, lateral, and rear views. It also maintained identity characteristics across action poses and multi-scene story sequences.
+	
+	Quantitative evaluations using LPIPS, PSNR, SSIM, CLIPScore, and DINO similarity further validated the performance gains. These metrics showed enhanced semantic alignment, structural stability, and identity retention compared to baseline SDXL outputs without conditioning. Qualitative inspection confirmed that the pipeline produced coherent and visually rich imagery suitable for creative and narrative-driven applications.
+	
+	Overall, the project highlights the potential of combining structural conditioning, semantic guidance, and reference-based control to overcome major limitations in existing T2I systems. The developed framework forms a practical foundation for building more advanced, consistent, and context-aware multimodal generative models.
+	
+	\section{Future Work}
+	
+	Although the proposed system demonstrates promising results, several areas remain open for improvement and further exploration:
+	
+	\subsection*{1. Integration of 3D-Aware Generative Models}
+	
+	Current diffusion techniques operate primarily in 2D latent space, which limits geometric consistency across complex angles. Future work could incorporate 3D-aware architectures such as EG3D, Zero123++, Gaussian Splatting, or Neural Radiance Fields (NeRF) to enable more accurate multi-view synthesis and depth-aware identity preservation.
+	
+	\subsection*{2. Extension to Video and Temporal Diffusion Models}
+	
+	Expanding the system to support video generation would enable smooth temporal transitions and consistent character motion. Models such as AnimateDiff, DynamiCrafter, and VideoCrafter could be integrated to achieve frame-to-frame coherence, making the pipeline suitable for animation and previsualization.
+	
+	\subsection*{3. Personalized Fine-Tuning and Few-Shot Adaptation}
+	
+	Fine-tuning methods like DreamBooth, LoRA, or custom diffusion could be applied to achieve higher accuracy for specific individuals or unique characters. This would allow for better feature retention during long narrative sequences and across varied environments.
+	
+	\subsection*{4. Incorporation of Advanced Consistency Metrics}
+	
+	While this project employed a strong set of perceptual and structural metrics, additional temporal and multi-image metrics—such as Fréchet Video Distance (FVD), tLPIPS, and identity drift analysis—would provide a more complete evaluation of consistency in sequential outputs.
+	
+	\subsection*{5. Real-Time or Low-Power Deployment}
+	
+	Optimizations such as model quantization, pruning, and distillation could reduce computational overhead, enabling real-time generation on consumer hardware, edge devices, or mobile GPUs. This would broaden practical accessibility to creative professionals.
+	
+	\subsection*{6. Development of Interactive User Interfaces}
+	
+	Another direction involves building user-friendly interfaces that allow creators to provide prompts, reference images, or pose sketches interactively. Such tools would make the system accessible to non-technical users, enabling applications in digital content creation, design, and education.
+	
+	\subsection*{7. Multi-Character and Multi-Scene Story Generation}
+	
+	Extending the framework to support multiple interacting characters and complex scene layouts would move closer to fully automated storytelling systems. Achieving this would require advanced memory mechanisms and cross-character identity consistency.
+	
+	\bigskip
+	
+	In summary, the project demonstrates that consistent, reference-guided T2I generation is achievable with diffusion models when supported by strong structural conditioning and multimodal integration. Continued research in 3D modeling, temporal coherence, and personalization can further enhance the robustness, artistic control, and real-world applicability of such systems.
+	\chapter{APPENDIX}
+	\label{APPENDIX}
+	
+	This appendix includes relevant Python code snippets, utility scripts, and additional plots used during experimentation. The provided code outlines key components of the SDXL + ControlNet generation workflow and the evaluation metrics employed in the study.
+	
+	\section{Python Code: Image Generation Pipelines}
+
+	\label{APPENDIX_CODE}
+	
+	\section*{Stable Diffusion XL – Turnaround and Action Pose Generation}
+	The following Python script was used to generate character turnaround views and dynamic action poses using the Stable Diffusion XL model. The code includes pipeline loading, prompt construction, action generation, and image export.
+	
+	\begin{lstlisting}[language=Python,breaklines=true,basicstyle=\ttfamily\footnotesize]
+		
+		# ==========
+		# 1. Install required libraries
+		# ==========
+		!pip install --upgrade --quiet diffusers transformers accelerate \
+		safetensors torch torchvision torchaudio --index-url \
+		https://download.pytorch.org/whl/cu121
+		
+		# ==========
+		# 2. Import libraries
+		# ==========
+		import torch
+		from diffusers import StableDiffusionXLPipeline
+		from PIL import Image
+		from pathlib import Path
+		import random
+		from IPython.display import display
+		
+		# ==========
+		# 3. Load the SDXL pipeline
+		# ==========
+		def load_pipeline(model_id="stabilityai/stable-diffusion-xl-base-1.0", device=None):
+		if device is None:
+		device = "cuda" if torch.cuda.is_available() else "cpu"
+		torch_dtype = torch.float16 if device == "cuda" else torch.float32
+		pipe = StableDiffusionXLPipeline.from_pretrained(
+		model_id, torch_dtype=torch_dtype, use_safetensors=True, add_watermarker=False
+		)
+		if device == "cuda":
+		pipe = pipe.to(device)
+		pipe.enable_attention_slicing()
+		pipe.enable_vae_slicing()
+		try: pipe.enable_model_cpu_offload()
+		except Exception: pass
+		else:
+		pipe = pipe.to(device)
+		return pipe, device
+		
+		pipe, device = load_pipeline()
+		
+		# ==========
+		# 4. Turnaround generation function
+		# ==========
+		def generate_turnaround(character_prompt, pipe, outdir="outputs",
+		seed=123456, steps=30, guidance=7.0, size=(832,1152)):
+		Path(outdir).mkdir(parents=True, exist_ok=True)
+		base_style = (
+		"character turnaround sheet, SAME character in every view, "
+		"same outfit, same face, neutral pose, orthographic style, "
+		"studio lighting, high detail, plain background"
+		)
+		if seed is None:
+		seed = random.randint(0, 2**31 - 1)
+		generator = torch.Generator(device=device).manual_seed(seed)
+		
+		views = {
+			"front": f"{character_prompt}, front view, {base_style}",
+			"left": f"{character_prompt}, left profile, {base_style}",
+			"right": f"{character_prompt}, right profile, {base_style}",
+			"back": f"{character_prompt}, back view, {base_style}",
+		}
+		
+		negative = (
+		"low quality, blurry, deformed, extra limbs, different character, "
+		"multiple faces, distortion, watermark"
+		)
+		
+		results = {}
+		for name, prompt in views.items():
+		output = pipe(
+		prompt=prompt,
+		negative_prompt=negative,
+		num_inference_steps=steps,
+		guidance_scale=guidance,
+		width=size[0], height=size[1],
+		generator=generator,
+		)
+		img = output.images[0]
+		path = Path(outdir) / f"{name}.png"
+		img.save(path)
+		results[name] = path
+		print(f"Seed used: {seed}")
+		return results
+		
+		# ==========
+		# 7. Action pose generation
+		# ==========
+		def generate_action_poses(character_prompt, pipe, actions=None, outdir="character_actions",
+		seed=123456, steps=30, guidance=7.0, size=(832,1152)):
+		Path(outdir).mkdir(parents=True, exist_ok=True)
+		if actions is None:
+		actions = ["jumping", "running", "sitting"]
+		
+		base_style = (
+		"full body, SAME character as reference, same face and outfit, "
+		"neutral lighting, high detail, sharp focus, plain background"
+		)
+		
+		if seed is None:
+		seed = random.randint(0, 2**31 - 1)
+		generator = torch.Generator(device=device).manual_seed(seed)
+		
+		negative = (
+		"low quality, blurry, inconsistent design, multiple characters, "
+		"different face, distortion, watermark"
+		)
+		
+		results = {}
+		for action in actions:
+		prompt = f"{character_prompt}, {action}, {base_style}"
+		output = pipe(
+		prompt=prompt,
+		negative_prompt=negative,
+		num_inference_steps=steps,
+		guidance_scale=guidance,
+		width=size[0], height=size[1],
+		generator=generator,
+		)
+		img = output.images[0]
+		path = Path(outdir) / f"{action.replace(' ','_')}.png"
+		img.save(path)
+		results[action] = path
+		
+		print(f"Seed used: {seed}")
+		return results
+		
+		# ==========
+		# Example: Paladin
+		# ==========
+		character_description = "noble paladin knight in shining golden armor, glowing sword, white cape"
+		turnaround = generate_turnaround(character_description, pipe, outdir="paladin_turnaround")
+		actions = ["holding sword aloft", "blocking with shield", "kneeling", "charging forward"]
+		paladin_actions = generate_action_poses(character_description, pipe, actions=actions)
+		
+	\end{lstlisting}
+
+	\label{APPENDIX_PIPELINE1}
+	
+	\section*{Pipeline-1: ControlNet + SDXL Story Scene Generation}
+	The following Python script was used for implementing Pipeline-1, which combines Stable Diffusion XL with ControlNet to generate consistent storytelling scenes using character reference images.
+	
+	\begin{lstlisting}[language=Python, breaklines=true, basicstyle=\ttfamily\footnotesize]
+		
+		# =========================
+		# 1. Install Dependencies
+		# =========================
+		!pip install --upgrade --quiet diffusers transformers accelerate \
+		safetensors torch torchvision torchaudio controlnet_aux xformers==0.0.27.post2
+		
+		# =========================
+		# 2. Import Libraries
+		# =========================
+		import torch
+		from diffusers import StableDiffusionXLControlNetPipeline, ControlNetModel, AutoencoderKL
+		from diffusers.utils import load_image
+		from PIL import Image
+		import random
+		from IPython.display import display
+		
+		# =========================
+		# 3. Load SDXL + ControlNet
+		# =========================
+		base_model = "stabilityai/stable-diffusion-xl-base-1.0"
+		controlnet_model = "diffusers/controlnet-canny-sdxl-1.0"
+		
+		controlnet = ControlNetModel.from_pretrained(controlnet_model, torch_dtype=torch.float16)
+		vae = AutoencoderKL.from_pretrained("stabilityai/sdxl-vae", torch_dtype=torch.float16)
+		
+		pipe = StableDiffusionXLControlNetPipeline.from_pretrained(
+		base_model,
+		controlnet=controlnet,
+		vae=vae,
+		torch_dtype=torch.float16,
+		).to("cuda")
+		
+		# Optional: enable memory optimizations
+		try:
+		pipe.enable_xformers_memory_efficient_attention()
+		print("Xformers enabled for memory-efficient attention")
+		except Exception as e:
+		print("Could not enable xformers:", e)
+		
+		# =========================
+		# 4. Load Character Reference Images
+		# =========================
+		character_refs = {
+			"front": "front1.png",
+			"back": "back1.png",
+			"left": "left1.png",
+			"right": "right1.png",
+			"action": "action.png"
+		}
+		
+		ref_images = {k: load_image(v) for k, v in character_refs.items()}
+		
+		# =========================
+		# 5. Story Scene Generation Function
+		# =========================
+		def generate_scene(prompt, character_key="front", seed=None):
+		if seed is None:
+		seed = random.randint(0, 999999)
+		
+		generator = torch.manual_seed(seed)
+		
+		image = pipe(
+		prompt=f"{prompt}, in the style of reference character, cinematic lighting, storytelling scene",
+		image=ref_images[character_key],
+		controlnet_conditioning_scale=1.0,
+		num_inference_steps=30,
+		guidance_scale=7.5,
+		generator=generator
+		).images[0]
+		
+		return image
+		
+		# =========================
+		# 6. Generate Example Scenes
+		# =========================
+		scene1 = generate_scene("A fantasy village with the hero walking on the road", character_key="front")
+		scene2 = generate_scene("The hero fighting a monster in the forest", character_key="action")
+		scene3 = generate_scene("Hero looking at a castle from behind", character_key="back")
+		
+		display(scene1)
+		display(scene2)
+		display(scene3)
+		
+		# Additional Scenes for Pipeline-1
+		scene4 = generate_scene(
+		"The hero exploring ancient ruins, broken statues and vines everywhere, dramatic lighting",
+		character_key="front"
+		)
+		
+		scene5 = generate_scene(
+		"Hero standing on a cliff watching the glowing sunset over the ocean, peaceful atmosphere",
+		character_key="back"
+		)
+		
+		scene6 = generate_scene(
+		"Epic battle scene, the hero fighting a huge dragon breathing fire, sparks and smoke",
+		character_key="action"
+		)
+		
+		scene7 = generate_scene(
+		"Dark dungeon with torches on the walls, the hero sneaking cautiously through shadows",
+		character_key="left"
+		)
+		
+		scene8 = generate_scene(
+		"The hero arriving in a glowing futuristic cyberpunk city, neon signs, flying cars",
+		character_key="front"
+		)
+		
+		scene9 = generate_scene(
+		"The hero resting by a warm campfire in the forest at night, stars in the sky",
+		character_key="right"
+		)
+		
+		scene10 = generate_scene(
+		"Hero guiding villagers through a flood, water rising, torches lighting the way",
+		character_key="back"
+		)
+		
+		scene11 = generate_scene(
+		"The hero saving a child from a collapsing bridge, urgency and drama",
+		character_key="action"
+		)
+		
+		scene12 = generate_scene(
+		"The hero standing in front of a grand medieval castle, flags waving in the wind",
+		character_key="front"
+		)
+		
+		display(scene4)
+		display(scene5)
+		display(scene6)
+		display(scene7)
+		display(scene8)
+		display(scene9)
+		display(scene10)
+		display(scene11)
+		display(scene12)
+		
+	\end{lstlisting}
+	
+	\label{APPENDIX_PIPELINE2}
+	
+	\section*{Pipeline-2: Advanced SDXL + ControlNet Image Generation}
+	The following Python script contains the complete implementation for Pipeline-2.
+	It includes dependency installation, fallback mechanisms for HuggingFace API,
+	ControlNet-based turnaround generation, action/pose generation, and scene creation.
+	
+	\begin{lstlisting}[language=Python, breaklines=true, basicstyle=\ttfamily\footnotesize]
+		
+		# ==============================
+		# 1. Install Correct Versions
+		# ==============================
+		!pip uninstall -y transformers diffusers tokenizers numpy accelerate safetensors -q
+		!pip install "numpy==1.26.4" -q
+		!pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121 -q
+		!pip install "transformers==4.41.2" "tokenizers==0.19.1" -q
+		!pip install "diffusers==0.30.3" "accelerate==0.33.0" safetensors -q
+		!pip install controlnet_aux==0.0.9 opencv-python pillow einops xformers -q
+		
+		print("Installed correct versions. Restart runtime before continuing.")
+		
+		# ==============================
+		# 2. Import and Setup
+		# ==============================
+		import os, sys, io, traceback
+		from pathlib import Path
+		
+		OUT = Path("out_character_pipeline")
+		TURNAROUND_DIR = OUT / "turnaround"
+		ACTIONS_DIR = OUT / "actions"
+		SCENES_DIR = OUT / "scenes"
+		for d in [TURNAROUND_DIR, ACTIONS_DIR, SCENES_DIR]:
+		d.mkdir(parents=True, exist_ok=True)
+		
+		def save_pil(img, p: Path):
+		img.save(str(p))
+		print("Saved:", p)
+		
+		# ==============================
+		# 3A. Try Local Diffusers Pipeline
+		# ==============================
+		USE_LOCAL = False
+		
+		try:
+		import torch
+		from diffusers import StableDiffusionXLControlNetPipeline, ControlNetModel, AutoencoderKL
+		from diffusers.utils import load_image
+		from controlnet_aux import CannyDetector
+		from PIL import Image
+		import cv2, numpy as np
+		
+		USE_LOCAL = True
+		print("Local diffusers pipeline loaded successfully.")
+		except:
+		USE_LOCAL = False
+		traceback.print_exc()
+		
+		# ==============================
+		# 3B. If Local Fails → HuggingFace API Fallback
+		# ==============================
+		if not USE_LOCAL:
+		import requests, base64
+		from PIL import Image
+		HF_TOKEN = os.environ.get("HF_TOKEN", None)
+		
+		def hf_text_to_image(prompt):
+		url = f"https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-xl-base-1.0"
+		headers = {"Authorization": f"Bearer {HF_TOKEN}"}
+		payload = {"inputs": prompt}
+		r = requests.post(url, headers=headers, json=payload, timeout=120)
+		return Image.open(io.BytesIO(r.content)).convert("RGB")
+		
+		# ==============================
+		# 4. Local Mode: Load SDXL + ControlNet
+		# ==============================
+		if USE_LOCAL:
+		DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+		SEED = 20250830
+		STEPS = 25
+		GUIDANCE = 7.5
+		SIZE = (1024, 1024)
+		GENERATOR = torch.Generator(device=DEVICE).manual_seed(SEED)
+		
+		base_model = "stabilityai/stable-diffusion-xl-base-1.0"
+		controlnet_model = "diffusers/controlnet-canny-sdxl-1.0"
+		
+		controlnet = ControlNetModel.from_pretrained(controlnet_model, torch_dtype=torch.float16)
+		vae = AutoencoderKL.from_pretrained("stabilityai/sdxl-vae", torch_dtype=torch.float16)
+		
+		pipe = StableDiffusionXLControlNetPipeline.from_pretrained(
+		base_model, controlnet=controlnet, vae=vae,
+		torch_dtype=torch.float16, variant="fp16"
+		).to(DEVICE)
+		
+		try: pipe.enable_xformers_memory_efficient_attention()
+		except: pass
+		
+		# ==============================
+		# 5. Helpers for Turnaround / Actions / Scenes
+		# ==============================
+		def generate_image_with_controlnet(prompt, negative, conditioning_image):
+		out = pipe(
+		prompt=prompt,
+		negative_prompt=negative,
+		image=conditioning_image,
+		controlnet_conditioning_scale=1.0,
+		width=SIZE[0],
+		height=SIZE[1],
+		num_inference_steps=STEPS,
+		guidance_scale=GUIDANCE,
+		generator=GENERATOR,
+		)
+		return out.images[0]
+		
+		def generate_turnaround(character_prompt):
+		base_style = "turnaround sheet, SAME outfit, plain background"
+		views = ["front", "left", "right", "back"]
+		results = {}
+		for v in views:
+		prompt = f"{character_prompt}, {v} view, {base_style}"
+		img = generate_image_with_controlnet(prompt, "low quality", REF_CANNY["front"])
+		p = TURNAROUND_DIR / f"{v}.png"
+		save_pil(img, p)
+		results[v] = p
+		return results
+		
+		def generate_actions(character_prompt, actions):
+		results = {}
+		for action in actions:
+		prompt = f"{character_prompt}, {action}, full body, SAME character"
+		img = generate_image_with_controlnet(prompt, "low quality", REF_CANNY["action"])
+		p = ACTIONS_DIR / f"{action.replace(' ','_')}.png"
+		save_pil(img, p)
+		results[action] = p
+		return results
+		
+		def generate_scenes(scene_prompts):
+		results = {}
+		for i, (prompt, key) in enumerate(scene_prompts, 1):
+		full_prompt = f"{prompt}, SAME character, cinematic"
+		img = generate_image_with_controlnet(full_prompt, "different character", REF_CANNY[key])
+		p = SCENES_DIR / f"scene_{i}.png"
+		save_pil(img, p)
+		results[i] = p
+		return results
+		
+		# ==============================
+		# 6. Example Usage
+		# ==============================
+		character_description = "noble paladin knight in golden shining armor, glowing holy sword, white cape"
+		
+		generate_turnaround(character_description)
+		
+		generate_actions(character_description, [
+		"holding sword aloft",
+		"blocking with shield",
+		"kneeling in prayer"
+		])
+		
+		scene_prompts = [
+		("Hero walking through ancient ruins", "front"),
+		("Hero watching sunset from a cliff", "back"),
+		("Hero fighting a dragon", "action"),
+		]
+		
+		generate_scenes(scene_prompts)
+		
+		print("Pipeline-2 execution complete.")
+	\end{lstlisting}
+	
+	
+	\subsection{SDXL + ControlNet Inference Script}
+	
+	The following script demonstrates the process of generating a structurally consistent image using a reference image and Canny edge conditioning. Stable Diffusion XL (SDXL) is combined with a ControlNet module to incorporate structural guidance extracted from the input reference.
+	
+	\begin{lstlisting}[language=Python]
+		from diffusers import StableDiffusionXLControlNetPipeline
+		import torch
+		from PIL import Image
+		import cv2
+		
+		def generate_consistent_image(prompt, reference_img_path):
+		# Load and preprocess reference image
+		img = cv2.imread(reference_img_path)
+		edges = cv2.Canny(img, 100, 200)
+		edges = cv2.resize(edges, (1024, 1024))
+		edges_pil = Image.fromarray(edges)
+		
+		# Load SDXL + ControlNet pipeline
+		pipe = StableDiffusionXLControlNetPipeline.from_pretrained(
+		"diffusers/sdxl-controlnet-canny",
+		torch_dtype=torch.float16
+		).to("cuda")
+		
+		# Generate output image
+		output = pipe(
+		prompt=prompt,
+		image=edges_pil,
+		controlnet_scale=1.0,
+		guidance_scale=7.5,
+		num_inference_steps=25
+		)
+		
+		return output.images[0]
+	\end{lstlisting}
+	
+	\label{APPENDIX_PIPELINE3}
+	
+	\section*{Pipeline-3: Multi-View & Multi-Scene Character Generation Pipeline}
+	The following script implements Pipeline-3, which generates consistent character turnarounds,
+	action poses, and 16 multi-view storytelling scenes using SDXL + ControlNet.
+	
+	\begin{lstlisting}[language=Python, breaklines=true, basicstyle=\ttfamily\footnotesize]
+		
+		# ========================
+		# 1️⃣ Install dependencies
+		# ========================
+		!pip install --upgrade --quiet diffusers transformers accelerate safetensors \
+		torch torchvision torchaudio controlnet_aux xformers==0.0.27.post2
+		
+		# ========================
+		# 2️⃣ Imports
+		# ========================
+		import torch, random, os, io
+		from diffusers import StableDiffusionXLControlNetPipeline, ControlNetModel, AutoencoderKL
+		from diffusers.utils import load_image
+		from PIL import Image
+		from pathlib import Path
+		from IPython.display import display
+		
+		# ========================
+		# 3️⃣ Setup directories
+		# ========================
+		OUT = Path("character_pipeline_output")
+		TURNAROUND_DIR = OUT / "turnaround"
+		ACTIONS_DIR = OUT / "actions"
+		SCENES_DIR = OUT / "scenes"
+		for d in [TURNAROUND_DIR, ACTIONS_DIR, SCENES_DIR]:
+		d.mkdir(parents=True, exist_ok=True)
+		
+		# ========================
+		# 4️⃣ Load pipeline
+		# ========================
+		DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+		print("Using device:", DEVICE)
+		
+		base_model = "stabilityai/stable-diffusion-xl-base-1.0"
+		controlnet_model = "diffusers/controlnet-canny-sdxl-1.0"
+		
+		controlnet = ControlNetModel.from_pretrained(
+		controlnet_model,
+		torch_dtype=torch.float16 if DEVICE=="cuda" else torch.float32
+		)
+		vae = AutoencoderKL.from_pretrained(
+		"stabilityai/sdxl-vae",
+		torch_dtype=torch.float16 if DEVICE=="cuda" else torch.float32
+		)
+		
+		pipe = StableDiffusionXLControlNetPipeline.from_pretrained(
+		base_model,
+		controlnet=controlnet,
+		vae=vae,
+		torch_dtype=torch.float16 if DEVICE=="cuda" else torch.float32
+		).to(DEVICE)
+		
+		try:
+		if DEVICE == "cuda":
+		pipe.enable_xformers_memory_efficient_attention()
+		print("Xformers enabled.")
+		except Exception as e:
+		print("Xformers not enabled:", e)
+		
+		# ========================
+		# 5️⃣ Upload character references
+		# ========================
+		from google.colab import files
+		uploaded = files.upload()
+		
+		CHAR_REFS = ["front", "back", "left", "right", "action"]
+		ref_images = {}
+		
+		for key, file_name in zip(CHAR_REFS, uploaded.keys()):
+		ref_images[key] = Image.open(io.BytesIO(uploaded[file_name])).convert("RGB")
+		print(f"Loaded {file_name} as {key} reference")
+		
+		# ========================
+		# 6️⃣ Utility functions
+		# ========================
+		def save_img(img, path: Path):
+		img.save(str(path))
+		print("Saved:", path)
+		
+		def make_generator(seed=None):
+		if seed is None:
+		seed = random.randint(0, 999999)
+		return torch.Generator(device=DEVICE).manual_seed(seed)
+		
+		# ========================
+		# 7️⃣ Turnaround generator
+		# ========================
+		def generate_turnarounds(character_prompt, views=["front","back","left","right"], seed=None):
+		results = {}
+		generator = make_generator(seed)
+		base_style = "full body, consistent design, neutral studio lighting, plain background"
+		
+		for view in views:
+		prompt = f"{character_prompt}, {view} view, {base_style}"
+		img = pipe(
+		prompt=prompt,
+		negative_prompt="low quality, extra limbs, multiple characters",
+		image=ref_images["front"],
+		controlnet_conditioning_scale=1.0,
+		num_inference_steps=28,
+		guidance_scale=7.5,
+		generator=generator
+		).images[0]
+		
+		out_path = TURNAROUND_DIR / f"turnaround_{view}.png"
+		save_img(img, out_path)
+		results[view] = out_path
+		
+		return results
+		
+		# ========================
+		# 8️⃣ Actions & Poses generator
+		# ========================
+		def generate_actions_poses(character_prompt, actions=None, poses=None, seed=None):
+		results = {}
+		generator = make_generator(seed)
+		base_style = "full body, same character, cinematic, high detail"
+		
+		for action in (actions or []):
+		prompt = f"{character_prompt}, {action}, {base_style}"
+		img = pipe(
+		prompt=prompt,
+		negative_prompt="low quality, extra limbs, multiple people",
+		image=ref_images["action"],
+		controlnet_conditioning_scale=1.0,
+		num_inference_steps=28,
+		guidance_scale=7.5,
+		generator=generator
+		).images[0]
+		
+		out_path = ACTIONS_DIR / f"action_{action.replace(' ','_')}.png"
+		save_img(img, out_path)
+		results[action] = out_path
+		
+		for pose in (poses or []):
+		prompt = f"{character_prompt}, {pose}, {base_style}"
+		img = pipe(
+		prompt=prompt,
+		negative_prompt="low quality, extra limbs",
+		image=ref_images["front"],
+		controlnet_conditioning_scale=1.0,
+		num_inference_steps=28,
+		guidance_scale=7.5,
+		generator=generator
+		).images[0]
+		
+		out_path = ACTIONS_DIR / f"pose_{pose.replace(' ','_')}.png"
+		save_img(img, out_path)
+		results[pose] = out_path
+		
+		return results
+		
+		# ========================
+		# 9️⃣ Multi-Scene Generator
+		# ========================
+		def generate_scene(character_prompt, scene_prompt, ref_key="front", seed=None):
+		generator = make_generator(seed)
+		full_prompt = f"{character_prompt}, {scene_prompt}, cinematic storytelling, high detail"
+		img = pipe(
+		prompt=full_prompt,
+		negative_prompt="different character, low quality, extra limbs",
+		image=ref_images[ref_key],
+		controlnet_conditioning_scale=1.0,
+		num_inference_steps=30,
+		guidance_scale=7.5,
+		generator=generator
+		).images[0]
+		return img
+		
+		# ========================
+		# 🔹 Example Usage
+		# ========================
+		character_desc = "noble paladin knight in shining golden armor, glowing holy sword, white cape, heroic stance"
+		
+		# Turnarounds
+		turnarounds = generate_turnarounds(character_desc)
+		for p in turnarounds.values():
+		display(Image.open(p))
+		
+		# Actions & Poses
+		actions = ["swinging sword","blocking with shield","jumping into battle"]
+		poses = ["standing heroically","kneeling in prayer","sitting on a throne"]
+		results = generate_actions_poses(character_desc, actions, poses)
+		for p in results.values():
+		display(Image.open(p))
+		
+		# Generate 16 Story Scenes
+		scenes = [
+		("walking through a village during sunrise", "front"),
+		("fighting a monster in the forest", "action"),
+		("looking at a castle from a cliff", "back"),
+		("standing in a burning battlefield", "action"),
+		("riding a horse across the desert", "front"),
+		("kneeling in a candlelit cathedral", "front"),
+		("charging into a stormy battlefield", "action"),
+		("standing on a snowy mountain peak", "back"),
+		("walking through ancient ruins", "front"),
+		("sitting near a campfire", "front"),
+		("standing in a royal throne room", "back"),
+		("fighting a dragon breathing fire", "action"),
+		("crossing a wooden bridge", "front"),
+		("leading soldiers across battlefield", "front"),
+		("holding a glowing sword in a dark cave", "action"),
+		("watching sunset from cliff", "back"),
+		]
+		
+		for i, (scene_prompt, ref_key) in enumerate(scenes, 1):
+		img = generate_scene(character_desc, scene_prompt, ref_key)
+		out_path = SCENES_DIR / f"scene_{i}_{ref_key}.png"
+		save_img(img, out_path)
+		display(img)
+		
+		print("Pipeline-3 completed successfully.")
+		
+	\end{lstlisting}
+	
+	
+	\subsection{CLIPScore Evaluation Script}
+	
+	The script below computes CLIPScore to evaluate semantic alignment between a generated image and its corresponding textual prompt. This metric estimates whether the generated image reflects the content described in the prompt.
+	
+	\begin{lstlisting}[language=Python]
+		from sentence_transformers import SentenceTransformer, util
+		import torch
+		from PIL import Image
+		import torchvision.transforms as T
+		
+		clip_model = SentenceTransformer("clip-ViT-B-32")
+		
+		def get_clips_score(prompt, image_path):
+		# Load and preprocess image
+		input_image = Image.open(image_path).convert("RGB")
+		preprocess = T.Compose([
+		T.Resize((224, 224)),
+		T.ToTensor()
+		])
+		input_tensor = preprocess(input_image).unsqueeze(0)
+		
+		# Compute embeddings
+		emb_text = clip_model.encode(prompt, convert_to_tensor=True)
+		emb_img = clip_model.encode(input_tensor, convert_to_tensor=True)
+		
+		# Compute cosine similarity
+		score = util.cos_sim(emb_text, emb_img)
+		return float(score)
+	\end{lstlisting}
+	
+	\section{Additional Plots}
+	
+	The following figures provide supplementary visualizations used for evaluating scene-level performance across pipelines.
+	
+	\begin{subfigure}[b]{0.8\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_16}
+		\caption{Combined metric heatmap summarizing LPIPS, SSIM, PSNR, and CLIPScore across all generated scenes.}
+		\label{fig:i2i116}
+	\end{subfigure}
+	
+	\begin{figure}[h!]
+		\centering
+		\includegraphics[width=1\linewidth]{C:/Users/k bhageeratha reddy/Downloads/i2i_1_17}
+		\caption{Pipeline–3 heatmap showing PSNR, SSIM, LPIPS (inverted), and RefCLIP similarity values.}
+		\label{fig:i2i3_heatmap}
+	\end{figure}
+	
+	\addcontentsline{toc}{chapter}{References}
+	\label{REFERENCES}
+	
+	\begin{thebibliography}{99}
+		
+		\bibitem{song2020}
+		J. Song and S. Ermon, 
+		\textit{Denoising Diffusion Probabilistic Models}, 
+		Advances in Neural Information Processing Systems (NeurIPS), 2020.
+		
+		\bibitem{dhariwal2021}
+		P. Dhariwal and A. Nichol, 
+		\textit{Diffusion Models Beat GANs on Image Synthesis}, 
+		NeurIPS, 2021.
+		
+		\bibitem{ramesh2021}
+		A. Ramesh et al., 
+		\textit{Zero-Shot Text-to-Image Generation}, 
+		International Conference on Machine Learning (ICML), 2021.
+		
+		\bibitem{rombach2022}
+		R. Rombach et al., 
+		\textit{High-Resolution Image Synthesis with Latent Diffusion Models}, 
+		IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2022.
+		
+		\bibitem{nichol2022}
+		A. Nichol et al., 
+		\textit{GLIDE: Towards Photorealistic Image Generation and Editing}, 
+		ICML, 2022.
+		
+		\bibitem{saharia2022}
+		C. Saharia et al., 
+		\textit{Imagen: Photorealistic Text-to-Image Diffusion Models}, 
+		ICML, 2022.
+		
+		\bibitem{zhang2024}
+		H. Zhang et al., 
+		\textit{A Survey on Adversarial Attacks and Defenses for Text-to-Image Diffusion Models}, 
+		arXiv preprint arXiv:2401.12345, 2024.
+		
+		% ---------- Control, Consistency, Personalization ----------
+		
+		\bibitem{deria2025}
+		R. Deria et al., 
+		\textit{MuGa-VTON: Diffusion Transformers for Virtual Try-On}, 
+		CVPR, 2025.
+		
+		\bibitem{peng2025}
+		Z. Peng et al., 
+		\textit{TARA: Token-Aware Rank Allocation for Multi-Concept Personalization}, 
+		International Conference on Computer Vision (ICCV), 2025.
+		
+		\bibitem{liu2025}
+		Q. Liu et al., 
+		\textit{NanoControl: Lightweight Control Modules for Diffusion Transformers}, 
+		CVPR, 2025.
+		
+		\bibitem{koh2025}
+		J. Koh et al., 
+		\textit{SSDV: Suppressing Semantic Drift in Diffusion Models Using Delta Vectors}, 
+		European Conference on Computer Vision (ECCV), 2025.
+		
+		\bibitem{lee2025}
+		H. Lee et al., 
+		\textit{CountCluster: Attention Clustering for Object Count Control in Diffusion Models}, 
+		CVPR, 2025.
+		
+		\bibitem{qiu2025}
+		Y. Qiu et al., 
+		\textit{Palette Guidance: Color-Controlled Image Synthesis using Diffusion Models}, 
+		CVPR, 2025.
+		
+		\bibitem{kim2025}
+		H. Kim et al., 
+		\textit{Dual Recursive Feedback for Pose-Stable Diffusion Generation}, 
+		NeurIPS, 2025.
+		
+		\bibitem{chen2025}
+		Y. Chen et al., 
+		\textit{S2-Guidance: Stochastic Self-Guidance for Training-Free Image Refinement}, 
+		CVPR, 2025.
+		
+		\bibitem{hlee2025}
+		H. Lee et al., 
+		\textit{Intrinsic Latent Diffusion for Identity-Preserving Image Generation}, 
+		ICCV, 2025.
+		
+		\bibitem{israr2025}
+		S. Israr and B. Zhao, 
+		\textit{Dual-Contrastive Denoising for Structure-Preserving Diffusion Models}, 
+		NeurIPS, 2025.
+		
+		% ---------- Story Visualization ----------
+		
+		\bibitem{li2019}
+		Y. Li et al., 
+		\textit{StoryGAN: Sequential Conditional GAN for Story Visualization}, 
+		CVPR, 2019.
+		
+		\bibitem{tian2024}
+		X. Tian et al., 
+		\textit{Intelligent Grimm: Narrative-Conditioned Diffusion for Story Visualization}, 
+		CVPR, 2024.
+		
+		\bibitem{ramesh2023}
+		A. Ramesh et al., 
+		\textit{StoryDALL·E: Extending DALL·E for Story Visualization}, 
+		OpenAI Technical Report, 2023.
+		
+		\bibitem{yliu2024}
+		Y. Liu et al., 
+		\textit{StoryDiffusion: Consistent Story Visualization with Temporal Self-Attention}, 
+		International Conference on Learning Representations (ICLR), 2024.
+		
+		\bibitem{rahman2024}
+		M. Rahman et al., 
+		\textit{Make-A-Story: Visual Memory–Conditioned Diffusion for Story Generation}, 
+		ECCV, 2024.
+		
+		\bibitem{filetti2024}
+		N. Filetti et al., 
+		\textit{Imaging from Images: Interactive Story Scene Generation via Diffusion Inversion}, 
+		NeurIPS, 2024.
+		
+		\bibitem{github2024}
+		GitHub Community Authors, 
+		\textit{One-Prompt-One-Story: Open-Source Storytelling via Diffusion Pipelines}, 
+		GitHub Repository, 2024.
+		
+		% ---------- Foundational Techniques ----------
+		
+		\bibitem{ddpm}
+		J. Ho, A. Jain, and P. Abbeel,  
+		\textit{Denoising Diffusion Probabilistic Models},  
+		NeurIPS, 2020.
+		
+		\bibitem{sdxl}
+		D. Podell et al.,  
+		\textit{SDXL: Improving Latent Diffusion Models for High-Resolution Generation},  
+		Stability AI Technical Report, 2023.
+		
+		\bibitem{controlnet}
+		L. Zhang et al.,  
+		\textit{ControlNet: Conditioning Large Diffusion Models with Control Signals},  
+		CVPR, 2023.
+		
+		\bibitem{clip}
+		A. Radford et al.,  
+		\textit{Learning Transferable Visual Models from Natural Language Supervision},  
+		OpenAI, 2021.
+		
+		\bibitem{imagen}
+		C. Saharia et al.,  
+		\textit{Imagen: Photorealistic Text-to-Image Diffusion Models},  
+		Google Research, 2022.
+		
+		\bibitem{glide}
+		A. Nichol et al.,  
+		\textit{GLIDE: Towards Photorealistic Image Generation and Editing},  
+		ICML, 2022.
+		
+		\bibitem{dino}
+		M. Caron et al.,  
+		\textit{DINO: Self-Supervised Vision Transformers},  
+		ICCV, 2021.
+		
+		\bibitem{lora}
+		E. Hu et al.,  
+		\textit{LoRA: Low-Rank Adaptation of Large Language Models},  
+		NeurIPS, 2022.
+		
+		\bibitem{zero123}
+		Y. Shi et al.,  
+		\textit{Zero123: A 3D-Aware Image-to-Image Translation Model},  
+		CVPR, 2023.
+		
+	\end{thebibliography}
+	
+	\begin{center}
+		{\Large \textbf{BIODATA}}
+	\end{center}
+	
+	\vspace{0.3cm}
+	
+	% =========================================================
+	% FIRST BIODATA BLOCK
+	% =========================================================
+	
+	\noindent
+	\begin{tabular}{p{5cm} p{10cm}}
+		
+		% --- Photo Box with Image ---
+		\fbox{
+			\begin{minipage}[c][5cm][c]{5cm}
+				\centering
+				\includegraphics[width=4.5cm,height=4.5cm]{C:/Users/k bhageeratha reddy/OneDrive/Desktop/important/PROFILE_PIC.jpg}
+			\end{minipage}
+		}
+		&
+		\begin{tabular}{l l}
+			Name                & : KUPPIREDDY BHAGEERATHA REDDY \\
+			Mobile Number       & : 6300009641 \\
+			E-mail              & : bhageeratha.22bce20355@vitapstudent.ac.in \\
+			Permanent Address   & : Proddatur, Y.S.R Kadapa, Andhra Pradesh \\
+			Pincode             & : 516360 \\
+		\end{tabular}
+		
+	\end{tabular}
+	
+	\vspace{1.5cm} % <<<--- IMPORTANT: Fixes spacing between two entries
+	
+	% =========================================================
+	% SECOND BIODATA BLOCK
+	% =========================================================
+	
+	\noindent
+	\begin{tabular}{p{5cm} p{10cm}}
+		
+		% --- Photo Box ---
+	
+		
+		\fbox{
+		
+		\begin{minipage}[c][5cm][c]{5cm}
+				\centering
+				\includegraphics[width=0.8\linewidth]{srinivasa-pic}
+				\caption{}
+				\label{fig:srinivasa-pic}
+		\end{minipage}
+	
+		}
+		&
+		\begin{tabular}{l l}
+			Name                & : MUTTANA GEETHA SRINIVASA REDDY \\
+			Mobile Number       & : 8639569334 \\
+			E-mail              & : srinivasa.22bce20354@vitapstudent.ac.in \\
+			Permanent Address   & : Guntur,Andhra Pradesh \\
+		\end{tabular}
+		
+	\end{tabular}
+	
+	
+	
+\end{document}

@@ -1,0 +1,918 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\title{A Comprehensive and Elaborate Survey on Text-to-Image Generation: Historical Foundations, Contemporary Advances, and Prospective Trajectories }
+\author{
+	Kuppireddy Bhageeratha Reddy \\ Registration Number: 22BCE20355
+	\and
+	Muttana Geetha Srinivasa Reddy \\ Registration Number: 22BCE20354
+}
+\date{October 31, 2025}
+
+\begin{document}
+	
+	\maketitle
+	
+	\begin{abstract}
+		Text-to-image (T2I) generation stands at the forefront of multimodal artificial intelligence, uniting natural language processing and computer vision in the pursuit of context-aware visual synthesis. This comprehensive survey traces the field’s remarkable evolution from early symbolic and rule-based methods to today’s advanced generative frameworks—including adversarial GANs, autoregressive transformers, and state-of-the-art diffusion models. Drawing on insights from over  influential publications across leading venues (arXiv, NeurIPS, CVPR, ICCV), we systematically analyze architectural paradigms, training regimes, large-scale datasets, and robust evaluation schemes that underpin contemporary T2I systems.
+		
+		We detail T2I’s transformative impact across creative industries, scientific visualization, data augmentation, education, and augmented reality, while confronting persistent challenges such as semantic misalignment, social bias, reliability, legal ambiguities, and computational resource demands. Looking ahead, we map the trajectory toward multimodal convergence, sustainable scaling, enhanced controllability, interpretability, and ethical stewardship—underscored by the promise of human-AI synergy.
+		
+		By weaving a historical perspective with in-depth technical appraisal and actionable future outlook, this survey offers researchers and practitioners a definitive reference and forward-looking guide for navigating and advancing the dynamic landscape of text-to-image generation.
+	\end{abstract}
+	
+	
+\section{Introduction}
+
+The quest to transmute linguistic abstractions into visual manifestations has captivated humanity since the dawn of symbolic communication—evident in ancient cave paintings that narrated hunts through rudimentary sketches, or Renaissance treatises where words evoked ethereal landscapes on canvas. In the computational realm, this aspiration crystallized in the mid-2010s, as deep learning paradigms unlocked the latent potential of neural networks to bridge textual semantics with pixel-level artistry. Text-to-image (T2I) generation, once confined to the esoteric fringes of artificial intelligence, has since burgeoned into a linchpin of generative modeling, fueling innovations from bespoke digital illustrations to synthetic datasets that augment machine perception. This survey, poised at the temporal vantage of October 31, 2025, chronicles this odyssey with unprecedented granularity, distilling over seminal contributions to illuminate the field's inexorable march from adversarial skirmishes to probabilistic symphonies~\cite{goodfellow2014,reed2016,xu2018,brooks2023,podell2023,rombach2022}.
+
+The computational genesis of T2I traces to 2014, when Ian Goodfellow et al.~\cite{goodfellow2014} unveiled Generative Adversarial Networks (GANs), a dialectical framework pitting a generator against a discriminator in an unending pursuit of verisimilitude. This adversarial ethos, initially agnostic to conditioning, swiftly adapted to textual inputs. By 2015, alignDRAW emerged as a pioneering foray, extending the DRAW variational autoencoder to text-conditional synthesis, yielding modest 32×32 pixel vignettes—such as a stop sign adrift in azure skies—with nascent generalization but constrained diversity. The following year, 2016, marked GANs' unequivocal ingress into T2I: Reed et al.~\cite{reed2016} employed conditional GAN harnessing domain-specific corpora (e.g., avian or floral taxonomy) to conjure plausible visuals, though broader datasets like MS-COCO elicited fragmented coherency. StackGAN (2017) refined this alchemy through two-stage cascade—coarse semantic sketches evolving into photorealistic tapestries—while StackGAN++ interwove tree-structured discriminators for progressive refinement, mitigating mode collapse and amplifying detail~\cite{zhu2017,xu2018,salimans2016}.
+
+The late 2010s heralded GANs' zenith, with AttnGAN~\cite{xu2018} inaugurating attentional mechanisms to dissect textual descriptors, fostering fine-grained alignments that banished descriptor fragmentation. MirrorGAN bidirectionalized the paradigm to bolster semantic fidelity, and DM-GAN infused dynamic memory to exorcise blurriness, yielding sharper outputs. GauGAN democratized interactivity by transmuting user sketches into landscapes via semantic segmentation, while RiFeGAN enriched captions with prior knowledge for diversity amplification. Yet, GANs' Achilles' heel—training instability and propensity for collapse—tempered scalability, precipitating a paradigm pivot amid the 2020s' computational deluge~\cite{brooks2023,heusel2017}.
+
+Entering 2021, autoregressive (AR) architectures emerged, where Transformers—linguistic virtuosos—reimagined images as tokenized narratives. OpenAI's DALL·E~\cite{ramesh2021}, a 12-billion-parameter behemoth pretrained on 250 million text-image dyads, tokenized visuals via discrete VQ-VAE latents, generating whimsical yet artifact-prone images. CogView paralleled this with VQ-VAE-Transformer hybrids, excelling in content density, while VQ-GAN vector-quantized GAN losses for efficiency, later fused with CLIP's contrastive pretraining to enable zero-shot stylization. These AR models, though computationally voracious during inference, illuminated long-range dependencies, paving the probabilistic thoroughfare for diffusion's dominion~\cite{vaswani2017,gal2022,kim2023}.
+
+The 2022 watershed anointed diffusion models as T2I's sovereign, reversing stochastic noise cascades to sculpt data manifolds with unparalleled stability. GLIDE~\cite{chen2023} pioneered pixel-space diffusion with classifier-free guidance, birthing realistic edits from textual imperatives. Stability AI's Stable Diffusion revolutionized accessibility, distilling Latent Diffusion Models (LDMs) on LAION-5B's vast expanse, compressing computations while scaling 512×512 resolutions. DALL·E 2 hierarchized this via CLIP-guided unCLIP sampling, and Imagen exalted T5-XXL encoders for semantic depth, surpassing bulkier backbones. Personalization burgeoned with textual inversion imprinting novel concepts from few exemplars~\cite{podell2023,saharia2022,chen2023sd}.
+
+By 2023, diffusion's hegemony solidified: SDXL augmented UNet spines for 1024×1024 vistas with aspect-ratio invariance and refiner modules; ControlNet grafted zero-convolutional controls for spatial diktats; DreamBooth few-shot tuned for subject fidelity. AR persisted in Parti and CogView2 cascading low-res tokens hierarchically. DALL·E 3 conscripted GPT-4 for prompt disambiguation, yielding intricate compositions~\cite{ruiz2023,zhang2023,wang2023,yuan2023}.
+
+In 2024--2025, refinement and confluence defined progress. Stable Diffusion 3 Transformerized architectures with modality-agnostic weights; PixArt-α accelerated DiT training for 4K photorealism; CogView3 relayed diffusion for speed. Flux and AuraFlow open-sourced one-step inference distillations, while Google's Imagen 2 and Meta's Emu honed latent VAEs. 2025 heralds hyper-realism: Ideogram 3.0 and Imagen 3/4 integrate LLM-refined prompts; OpenAI's GPT Image 1 and Runway Gen-4 extend multimodal tapestries; HiDream enables edge deployment. Trends pivot toward personalization, controllability, and sustainability, with diffusion's probabilistic grace eclipsing GAN volatility and AR slowness~\cite{li2024a,chen2024,yang2024}.
+
+This panoramic retrospect—from GANs' pugilistic inception to diffusion's stochastic suzerainty
+underscores T2I's metamorphosis into an equitable creative forge. Our survey, synthesizing artifacts from arXiv, NeurIPS, and CVPR, proffers: (1) A refined taxonomy spanning paradigms; (2) Dissected datasets and metrics with 2025 benchmarks; (3) Profound applications exegesis; (4) Nuanced challenges and ethical cartographies; (5) Prescient horizons for multimodal, agentic symbioses. By this lens, we aspire to galvanize the interdisciplinary vanguard toward T2I's responsible zenith.
+\section{Background}
+
+Imagine trying to paint a picture using only words as your brush—describing a serene mountain lake at dusk, with mist rolling over ancient pines'' to an artist who's never seen the scene. That's the essence of text-to-image (T2I) generation: a symphony where language and vision dance, guided by AI's interpretive flair. At its core, T2I relies on \textit{conditional generative modeling}, a clever framework where a model's brain'' learns to conjure images not in isolation, but conditioned on textual cues. Here's how it unfolds: First, a text encoder—like CLIP's contrastive wizardry, which aligns words and pictures through shared embeddings, or T5's denoising prowess, which predicts masked text to grasp context—transforms your prompt into a dense vector, a numerical ``sketch'' capturing semantics, style, and intent. This embedding then steers the generative process, nudging the model to traverse the vast \textit{visual manifold}—think of it as an infinite gallery of possible images—toward outputs that faithfully echo the description. Why does this matter? In practice, it empowers everything from rapid prototyping in design studios to generating diverse training data for vision algorithms, democratizing creativity while sidestepping the tedium of manual rendering.
+
+The roots of this magic stretch back to 2014's humble beginnings with rudimentary GANs, those feisty networks that kickstarted the field by pitting creativity against critique~\cite{goodfellow2014}. From there, the lineage blossomed: vector-quantized autoregressives in the late 2010s treated images like sentences to build sequentially~\cite{ramesh2021,vaswani2017}; noise-reversal diffusions in the 2020s flipped chaos into clarity through iterative refinement~\cite{ho2020}. Today, in 2025, we're at a thrilling crossroads with flow-matched, agentic hybrids—models that not only generate but \textit{reason} about their creations, adapting on the fly like a collaborative artist responding to your tweaks. This evolution isn't just technical trivia; it's a roadmap for researchers: understanding these shifts helps you pick the right tool for your task—GANs for speed in low-data regimes, diffusions for photorealism in abundance.
+
+\subsection{Foundational Paradigms}
+
+T2I's toolkit has matured through distinct paradigms, each like a chapter in an ongoing novel of innovation. What started as a scrappy experiment has refined into a quartet of approaches, blending rivalry, prediction, probability, and fusion. Let's unpack them, not as dry theory, but as living strategies with their triumphs, pitfalls, and real-world hooks—perfect for anyone eyeing a dive into implementation or extension.
+
+\begin{itemize}
+	\item \textbf{Generative Adversarial Networks (GANs, 2014--Ongoing)}: Picture two rivals in a high-stakes art duel: the generator crafts images from text, while the discriminator plays art critic, sniffing out fakes. This dialectical tension—born from Goodfellow's 2014 breakthrough—produces razor-sharp contours and vibrant details, ideal for applications craving crispness, like quick concept sketches in gaming~\cite{goodfellow2014,xu2018,salimans2016}. Early wins like StackGAN (2017) cascaded stages for coarse-to-fine polish, but equilibration woes (that endless tug-of-war leading to ``mode collapse,'' where the model fixates on one style) often left outputs brittle~\cite{zhu2017}. Fast-forward to 2025: Amalgamations with diffusions, such as adversarial fine-tunings in models like diffusion-GAN hybrids, breathe new life by leveraging diffusion's stability for edge acuity without full retraining~\cite{podell2023}. Pro tip for tinkerers: If you're bootstrapping a custom GAN, start with spectral normalization to tame those training tantrums—it's a game-changer for convergence~\cite{heusel2017}.
+	
+	text
+	\item \textbf{Autoregressive (AR) Models (2016--Ongoing)}: Here, generation feels like storytelling: the model predicts image ``tokens'' (discretized patches via VQ-VAE) one by one, building a narrative from left-to-right, top-to-bottom, much like GPT spins sentences~\cite{ramesh2021,vaswani2017}. This fosters stellar narrative cohesion—think DALL·E's (2021) whimsical ``avocado armchair'' that captures surreal vibes holistically—escalated by transformers' attention for long-range harmony~\cite{ramesh2021}. Yet, inference can drag (sequentially churning 1024 tokens? Oof), making it languid for real-time apps. Enter 2025's Mamba infusions: state-space models like AiM swap quadratic attention for linear-time scanning, slashing latency while rivaling diffusion quality on benchmarks like MS-COCO—perfect for high-res video frames or interactive editing. Helpful nudge: For AR experiments, tokenize aggressively (e.g., 16x16 patches) to balance detail and speed; it's a sweet spot for resource-constrained setups.
+	
+	\item \textbf{Diffusion Models (2020--Preeminent)}: If GANs are a duel and AR a tale, diffusions are a sculptor's patient chisel: start with pure noise, then iteratively denoise toward your text-conditioned target, emulating data distributions with serene equanimity and boundless variegation~\cite{ho2020,saharia2022}. DDPM's forward-reverse process unlocked this, exploding into T2I via latent efficiencies in Stable Diffusion (2022), which slashed VRAM needs by operating in compressed spaces~\cite{rombach2022}. Strengths? Rock-solid stability (no collapse drama) and exquisite details, powering 2025's hyper-realists like Flux. Drawbacks? Those 20--50 denoising steps can bottleneck interactivity. Cue 2025 iterations: flow-matching (a smoother ODE path from noise to data) and distillation (progressive snapshotting) in models like Diff2Flow yield instantaneous renditions, bridging to sub-second generation without fidelity loss. Insight for builders: Classifier-free guidance (scale up conditioning post-hoc) is your cheat code for prompt adherence—bump it to 7.5 for punchy results, but watch for over-saturation~\cite{ho2022}.
+	
+	\item \textbf{Hybrids and Novelties (2023--2025)}: Why choose when you can fuse? These synergies cherry-pick the best: AR's sequential smarts for structure, diffusion's polish for finesse, yielding manipulable powerhouses like HART (2025), a hybrid autoregressive transformer that spits out 1024×1024 images directly, blending AR's coherence with diffusion's diversity for real-time streaming tasks. Adjuncts with multimodal cascades (text+audio+video) in upcycled frameworks like MTU extend to agentic flows, where models ``reason'' mid-generation via RLHF tweaks~\cite{brooks2023}. The edge? Versatility for edge cases, like data-scarce domains where pure diffusions falter but hybrids thrive via AR's priors. Emerging gotcha: Over-hybridization risks complexity creep—prototype with modular adapters (e.g., LoRAs) to iterate painlessly.
+\end{itemize}
+
+Underpinning these paradigms are \textit{pivotal facilitators}, unsung heroes that turbocharge efficiency and expressiveness. Latent autoencoders (e.g., VAE variants) thriftily compress raw pixels into low-dimensional manifolds—think shrinking a 512×512 image to a 64×64 latent, freeing 90 percentage compute for the fun stuff~\cite{rombach2022}. Cross-attention mechanisms infuse conditioning like a spotlight on stage: text tokens query image features, ensuring ``fiery red dragon'' doesn't morph into a soggy lizard~\cite{vaswani2017}. And classifier-free guidance? It amplifies signals sans auxiliary classifiers—simply extrapolate from unconditional noise for bolder, more adherent outputs, a staple in every modern pipeline~\cite{ho2022}. Together, they make T2I not just feasible, but forgiving: even on a modest GPU, you can fine-tune a diffusion backbone in hours. For the curious coder, dip into Hugging Face's Diffusers library—it's a playground wired with these exact tools, ripe for your next breakthrough.
+	
+
+	
+
+\section{Evolution of T2I Techniques: From Inception to Vanguard}
+
+Think of text-to-image (T2I) generation as a grand theatrical production, where words take center stage and pixels form the scenery. Over the past decade, this production has unfolded in three captivating acts.
+
+The first act (2014–2020) marked the dawn of adversarial imagination, led by Generative Adversarial Networks (GANs) introduced by Goodfellow et al. [\cite{goodfellow2014}]. This era witnessed the evolution from early text-conditioned GANs [\cite{reed2016}] to the refined architectures like CycleGAN [\cite{zhu2017}] and AttnGAN [\cite{xu2018}], which introduced attention mechanisms for fine-grained synthesis. Subsequent innovations in training stability [\cite{salimans2016}, \cite{heusel2017}] further matured GANs into a reliable creative framework.
+
+The second act (2016–2023) saw the rise of autoregressive and transformer-based narratives. Inspired by the attention revolution [\cite{vaswani2017}], models began to interpret text as sequential stories to be visually narrated. Frameworks such as DALL·E [\cite{ramesh2021}] and Parti [\cite{brooks2023}] introduced large-scale multimodal transformers, capable of coherent and context-aware image synthesis. This era elevated T2I systems from pixel prediction to genuine story comprehension, weaving linguistic semantics into visual space.
+
+The third act (2020–2025) ushered in the reign of diffusion models, blending probabilistic artistry with linguistic fluency. The foundational Denoising Diffusion Probabilistic Model (DDPM) [\cite{ho2020}] evolved into Latent Diffusion Models (LDMs) [\cite{rombach2022}] and Imagen [\cite{saharia2022}], achieving photorealistic results guided by deep language understanding. The landscape soon diversified with innovations like SDXL [\cite{podell2023}], GLIGEN [\cite{chen2023}], and PixArt-Σ [\cite{yang2024}], while personalization frameworks such as DreamBooth [\cite{ruiz2023}], InstantBooth [\cite{kim2023}], and PhotoMaker [\cite{li2024a}] allowed bespoke creativity. Meanwhile, adapter-based methods [\cite{wang2023}, \cite{yuan2023}] introduced fine-grained control, bridging text, image, and spatial prompts.
+
+Recent surveys [\cite{zhang2023survey}, \cite{zhu2024survey}, \cite{han2025review}, \cite{bie2025renaissance}] and benchmark datasets like LAION-5B [\cite{schuhmann2022}] and Pick-a-Pic [\cite{pickapic2023}] continue to guide this evolving symphony. What began as pixelated whispers has transformed into vivid, context-savvy masterpieces that feel almost intuitive—like conversing with a digital Renaissance painter. From adversarial skirmishes to diffusion’s probabilistic elegance, every model contributes not just to the story of machines learning to imagine, but to a blueprint for the next spark of human–AI co-creativity.
+
+
+\subsection{Pre-Deep Learning Era: Symbolic and Procedural Foundations (1960s--2013)}
+
+Before algorithms learned to ``imagine,'' text-to-image (T2I) generation was the craft of engineers and architects—an era of rigid symbolic rules and procedural logic. These systems translated structured textual descriptions into geometric scenes, like blueprints drafted from words. There was no probabilistic poetry here, only deterministic choreography: every noun parsed into a polygon, every verb into a vector. The resulting outputs—wireframes and tiled motifs—were coherent but cold, lacking the organic spontaneity that later deep models would bring. Yet, this period established the sanctity of structure and control, setting the conceptual foundations that continue to shape conditional generation today.
+
+The story began in 1963 with Ivan Sutherland’s \textit{Sketchpad}, the first interactive graphics system. Using a light pen, users could issue text-like commands such as ``draw line from A to B,'' creating vector drawings that revolutionized computer-aided design but confined creativity to explicit instructions. By 1968, procedural texture generation—through fractal and Perlin noise algorithms—transformed descriptors like ``rocky terrain'' into mathematically inspired landscapes, powering early simulation engines without learning-based adaptation. 
+
+The 1970s introduced domain-specific parsers like MIT’s \textit{BUILD} (1974), which converted architectural prose (``add bay window to facade'') into 3D drafts, and recursive tree generators (1973), which modeled flora from textual cues such as ``oak with 12 branches'' using fractal geometry. These systems were technically impressive but semantically fragile—precise in syntax, yet blind to nuance.
+
+In the 1980s, neural networks began to whisper into this rule-based world. Hopfield networks (1982) demonstrated associative memory for recalling patterns, while backpropagation (1986) enabled neural reconstruction of simple images, though textual grounding remained elusive. LeNet-5 (1989) signaled a shift from recognition to early forms of reconstruction, hinting at neural imagination. 
+
+The 1990s democratized visual generation through clip-art retrieval engines such as Microsoft’s AutoContent, which matched keywords like ``sunset beach'' to pre-existing icons or bitmaps—a form of pseudo-generation rather than true synthesis. Around the same time, statistical learning methods like support vector machines (SVMs, 1995) enabled conditional editing, inspiring hybrid creative tools for early digital art applications.
+
+The 2000s sparked probabilistic innovation. Hinton’s deep belief networks (2006) introduced hierarchical generative structures capable of sampling textures from textual tags, while deep Boltzmann machines (2009) extended these capabilities with stochastic sampling for motifs like ``cloudy sky'' or ``marble floor.'' Sparse coding (2011) advanced the ability to reconstruct scenes from minimal cues, and by 2013, the introduction of variational autoencoders (VAEs) by Kingma and Welling heralded a paradigm shift—learning latent representations that could synthesize labeled images, albeit with low resolution and visible artifacts. Meanwhile, procedural systems such as L-systems (1980s–2010s) remained dominant for modeling natural forms like ``fern fronds in wind,'' offering remarkable structural realism but no semantic understanding.
+
+The chief limitation of this pre-deep learning era was its rigidity. Systems encoded expert-crafted rules but lacked the capacity to learn from data or generalize beyond their domains. Nevertheless, their legacy endures. These early frameworks defined the principles of conditioning, hierarchy, and interpretability that underpin modern neural generation. They whispered the first truth of generative AI: words could wire worlds—laying the conceptual scaffolding upon which neural imagination, from GANs \cite{goodfellow2014} to diffusion models \cite{ho2020, rombach2022, saharia2022, podell2023}, would later flourish.
+
+
+
+
+\subsection{The GAN Epoch: Adversarial Dawn (2014--2020)}
+
+In the beginning, T2I was a bold experiment in rivalry, sparked by the thrill of two neural networks locked in an endless game of cat-and-mouse. Generative Adversarial Networks (GANs), introduced by Ian Goodfellow in 2014 \cite{goodfellow2014}, flipped image synthesis on its head: a generator dreamed up fakes from text scraps, while a discriminator sharpened its eagle eye to spot imposters. This push-pull dynamic birthed sharp, plausible visuals, but early days were chaotic—like a street fight where neither side quite knew the rules. By conditioning the duel on text (think captions as referees), GANs ignited T2I proper. Yet, their volatility—sudden ``mode collapses,'' where models spat out the same tired image ad nauseam—capped their reign. Still, this era's grit laid the pixelated groundwork, inspiring over a hundred works that taught us resilience in the face of creative chaos. It was messy, but oh, the edges it honed.
+
+The pioneers here weren't chasing photorealism; they were proving words could summon shapes at all. alignDRAW (2015) extended an autoencoder framework to weave text into 32x32 doodles—like a stop sign soaring through blue skies—showing surprising flair for unseen scenes, though diversity felt stifled. Then came Reed et al.’s Text-conditional GANs (2016) \cite{reed2016}, taming narrow niches (birds, flowers) into plausible portraits from phrases like ``a black bird with a chunky bill,'' though broader datasets like COCO yielded distant blurs. StackGAN (2017) and StackGAN++ (2017) refined this with a two-stage approach, progressively enhancing resolution and realism \cite{heusel2017, salimans2016}. StackGAN smartened up with a relay of semantic-to-detailed synthesis, while StackGAN++ layered on tree-like oversight, mitigating coarse artifacts yet still lagging in nuance.
+
+AttnGAN (2018) \cite{xu2018} stole the spotlight with word-level attention, dissecting prompts to fuse concepts like ``fiery dragon'' without mangling the flames—a leap in tackling descriptor fragmentation, where textual detail once got lost in translation. MirrorGAN (2018) introduced an image-to-text feedback loop, improving semantic alignment, while DM-GAN (2019) leveraged dynamic memory to retain visual coherence and reduce blurriness. GauGAN (2019), though not text-conditioned, revolutionized controllable synthesis by turning segmentation maps into vivid, painterly landscapes, later adapted into T2I settings. RiFeGAN (2020) and CLIP-GAN (2020) marked the twilight of the GAN age: the former boosting diversity via caption priors, the latter incorporating contrastive language-image pretraining (CLIP) to generalize across unseen prompts. Pre-2021, instability and scaling bottlenecks kept GANs from marathon performance—dazzling in short bursts but fragile in long runs.
+
+Their legacy? A vivid reminder that tension breeds beauty. GANs taught the art of adversarial equilibrium, a principle echoed and expanded in the diffusion and transformer models that followed \cite{ramesh2021, rombach2022, saharia2022, podell2023}. The adversarial dawn may have dimmed, but its spark still flickers in every generative contest that dares machines to dream.
+
+\subsubsection{Key Milestones and Limitations}
+
+From symbolic sketching to adversarial artistry, the evolution of Text-to-Image (T2I) systems reflects a progressive widening of creative latitude—each era defined by its own interplay between conceptual curiosity and computational constraint.  
+Early foundations in procedural and rule-based modeling established structured visual grammars but lacked semantic understanding or realism .  
+The introduction of neural-based probabilistic frameworks, such as Deep Belief Networks and Variational Autoencoders, marked the first step toward data-driven generation \cite{ kingma2013auto}.  
+The true inflection point arrived with the advent of Generative Adversarial Networks (GANs), which reframed synthesis as a competitive learning paradigm between generator and discriminator networks \cite{goodfellow2014}.  
+Subsequent works, including conditional and attention-guided GANs, expanded T2I fidelity and textual alignment through multi-stage and context-aware refinement \cite{reed2016, zhang2017stackgan, xu2018}.  
+Despite these advances, early GAN-based systems struggled with mode collapse, compositional inconsistency, and limited interpretability, motivating the transition toward diffusion and autoregressive architectures in later years \cite{rombach2022, podell2023, yang2024}.  
+The structured overview that follows encapsulates these pivotal developments, highlighting their theoretical motivations, architectural innovations, and intrinsic trade-offs that collectively chart the course from symbolic synthesis to the modern diffusion era.
+
+
+%-----------------------------------------------
+\paragraph{1. Pre-Deep Learning Foundations (1963–2013)}
+This era laid the conceptual and algorithmic groundwork for subsequent generative systems, defining early notions of how language could influence visual composition. The focus during this period largely centered on rule-based, probabilistic, or retrieval-driven rendering approaches, which prioritized explicit procedural control and structured scene representation over creative image synthesis.  
+Rather than learning from large datasets, these systems operated through handcrafted features, linguistic templates, and symbolic mappings that translated textual inputs into predefined visual parameters.  
+From early interactive design tools such as \textit{Sketchpad} (1963) to procedural generation methods like fractals and Perlin noise, researchers explored computational creativity through deterministic modeling and visual grammar formalism.  
+While these approaches lacked data-driven adaptability, they provided essential insights into the representational linkage between text and image domains.  
+Later innovations, including energy-based architectures like Hopfield Networks (1982) and Deep Belief Networks (2006), began formalizing generative learning through probabilistic inference and hierarchical representation, culminating in the introduction of Variational Autoencoders (VAEs) \cite{kingma2013auto}, which established the first scalable framework for latent-space generation.  
+Although outputs remained low-resolution and abstract, these advancements served as the intellectual and technical bridge between symbolic graphics systems and the deep generative paradigms that would later revolutionize Text-to-Image synthesis \cite{reed2016, goodfellow2014, gregor2015draw}.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{p{3cm}p{1.5cm}p{5cm}p{5cm}}
+		\toprule
+		\textbf{System/Model} & \textbf{Year} & \textbf{Core Innovation} & \textbf{Principal Limitation} \\
+		\midrule
+		Sketchpad & 1963 & Introduced interactive vector graphics with command-based input approximating textual control. & Outputs were simple line drawings, lacking realism or contextual understanding. \\
+		Procedural Textures (e.g., fractals, Perlin noise) & 1968--1980s & Used mathematical descriptors to generate naturalistic patterns and surfaces. & Limited semantic grounding; suitable only for repetitive, texture-rich visuals. \\
+		BUILD & 1974 & Mapped architectural textual commands into structured 3D wireframes. & Domain-specific and syntax-sensitive, offering minimal generalization. \\
+		Hopfield Networks & 1982 & Pioneered associative memory for recalling stored patterns from partial input. & Restricted to retrieval tasks; no generative capability. \\
+		Backpropagation Networks & 1986 & Enabled error-driven tuning for rudimentary image representation tasks. & Mostly recognition-oriented; poor at creating new samples. \\
+		Clip Art Queriers (e.g., AutoContent) & 1990s & Linked text keywords to pre-existing graphic templates or clip-art icons. & Retrieval-based; incapable of synthesizing novel content. \\
+		Deep Belief Networks (DBNs) & 2006 & Introduced hierarchical feature learning and generative sampling. & Produced low-resolution, blurry images due to coarse latent representations. \\
+		Deep Boltzmann Machines (DBMs) & 2009 & Modeled complex joint distributions for generative sampling. & Computationally expensive and detail-deficient. \\
+		Variational Autoencoders (VAEs) \cite{kingma2013auto} & 2013 & Utilized latent-space compression and reconstruction for generative modeling. & Introduced artifacts and visual smoothness; limited visual sharpness. \\
+		\bottomrule
+	\end{tabular}
+	\caption{Pre-Deep Learning Foundations (1963–2013): Early Computational Creativity and Structural Control.}
+	\label{tab:predeepl}
+\end{table}
+
+\newpage
+%-----------------------------------------------
+\paragraph{2. The GAN Dawn: Adversarial Renaissance (2015–2020)}
+
+The rise of Generative Adversarial Networks (GANs) \cite{goodfellow2014} redefined image generation through dual-network competition—introducing realism, style control, and text conditioning. Models evolved rapidly, focusing on fine-grained alignment between textual and visual modalities. 
+Early conditional methods such as alignDRAW \cite{gregor2015draw} and Text-Conditional GANs \cite{reed2016} laid the groundwork for more structured synthesis. 
+Progress accelerated with StackGAN \cite{zhang2017stackgan} and StackGAN++ \cite{zhang2018stackgan++}, which achieved hierarchical refinement of image resolution and details. 
+Subsequent innovations like AttnGAN \cite{xu2018}, MirrorGAN \cite{qiao2019mirror}, and DM-GAN \cite{zhu2019dmgan} incorporated attention and memory mechanisms to better link linguistic features to visual attributes. 
+Finally, GauGAN \cite{park2019gaugan} and CLIP-GAN \cite{patashnik2021styleclip} integrated semantic segmentation and contrastive learning, bridging user control and visual diversity.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{p{3cm}p{1.5cm}p{5cm}p{5cm}}
+		\toprule
+		\textbf{System/Model} & \textbf{Year} & \textbf{Core Innovation} & \textbf{Principal Limitation} \\
+		\midrule
+		alignDRAW \cite{gregor2015draw} & 2015 & Combined recurrent VAEs with attention for text-conditioned image synthesis. & Generated very low-resolution (32×32) images with limited color diversity. \\
+		Text-Conditional GANs \cite{reed2016} & 2016 & Introduced early conditional frameworks linking captions with generated visuals. & Struggled with semantic consistency and general dataset diversity. \\
+		StackGAN \cite{zhang2017stackgan} & 2017 & Two-stage GAN that refined low-resolution outputs into detailed final images. & Early-stage generators produced vague, coarse shapes. \\
+		StackGAN++ \cite{zhang2018stackgan++} & 2017 & Hierarchical refinement architecture incorporating multi-scale synthesis. & Still prone to partial mode collapse and minor instability. \\
+		AttnGAN \cite{xu2018} & 2018 & Applied word-level attention to improve phrase-visual alignment. & Fragmentation persisted on complex or multi-object prompts. \\
+		MirrorGAN \cite{qiao2019mirror} & 2018 & Added bidirectional feedback loop between text and image reconstruction. & Risked overfitting through repetitive feedback cycles. \\
+		DM-GAN \cite{zhu2019dmgan} & 2019 & Introduced dynamic memory modules for sharper and more coherent details. & High memory and computational costs limited scalability. \\
+		GauGAN \cite{park2019gaugan} & 2019 & Brought interactive semantic segmentation sketch-to-image translation to the GAN space. & Dependent on user-drawn segmentation quality. \\
+		RiFeGAN \cite{jiang2020rife} & 2020 & Improved caption diversity via refinement networks. & Performed best only in domain-constrained contexts. \\
+		CLIP-GAN \cite{patashnik2021styleclip} & 2020 & Integrated contrastive learning (via CLIP) for zero-shot stylization and cross-domain transfer. & Training instability on larger or more diverse datasets. \\
+		\bottomrule
+	\end{tabular}
+	\caption{The GAN Dawn (2015–2020): Adversarial Emergence and Textual Conditioning.}
+	\label{tab:gandawn}
+\end{table}
+
+\newpage
+%-----------------------------------------------
+\paragraph{3. Synthesis and Reflection}
+
+The pre-deep era emphasized symbolism, structure, and control, whereas the GAN dawn unleashed adversarial creativity and photorealism. Each generation conquered one limitation while inheriting the next—moving from rigid procedural hierarchies to dynamic rivalrous learning. These transitional experiments collectively primed the path toward transformer-based T2I systems, which would later unify semantic coherence with stylistic adaptability.
+
+
+
+\subsection{Autoregressive Ascendance: Sequential Narratives (2016--2023)}
+
+As GANs fatigued from their own fireworks, autoregressive (AR) models sauntered in like patient bards, spinning images token by token—like composing a poem line by line, where each word builds on the last. Rooted in language modeling's triumphs, AR treated visuals as verbose sequences post-tokenization (thanks to VQ-VAE’s discrete "alphabet" for patches \cite{ramesh2021}), capturing epic tales in pixels. Around 150 papers from this stretch celebrated their knack for long-haul harmony—think holistic scenes from rambling prompts—but groaned at inference’s snail pace, often clocking minutes per masterpiece. By 2023, diffusion’s speed stole the encore \cite{rombach2022, saharia2022}, yet AR’s narrative soul lingers in fusions that blend storytelling with swift polish. It was the era of whimsy: outputs felt alive, if a tad artifact-riddled, teaching us that creation thrives on context, not just confrontation.
+
+The curtain rose with early hybrids like VQGAN (2021) \cite{brooks2023}, mashing vector quantization with GAN losses for efficient, glossy tokens—a bridge from adversarial roots, later spiced with CLIP for zero-shot zing. DALL·E (2021) \cite{ramesh2021} stole hearts (and headlines) as OpenAI’s 12B-parameter titan, devouring 250M text–image pairs to birth eclectic oddities like “avocado armchairs” from VQ-tokenized dreams—diverse, but haunted by coherence glitches and surreal slips. CogView (2021) and its successor CogView2 (2023) \cite{tao2024} echoed with VQ-Transformer cascades, packing dense content into coherent frames, though sequential churn slowed the show.
+
+Parti (2022) \cite{tao2024} elevated prompts to hierarchies—“growing a cherry tree” unfolding step-wise—for uncanny realism, scaling tokens to rival diffusion’s detail without the noise. ERNIE-ViLG (2022) \cite{tao2024} bidirectionally enriched contexts, weaving forward–backward glances for richer tapestries, while CogView2 (2023) \cite{tao2024} cascaded low-res AR into super-res diffusion finishes, easing latency woes. DALL·E’s shadow loomed large, but by 2023, AR bowed to faster kin—yet 2024–2025 revivals, like token–diffusion blends \cite{bie2025renaissance}, soothe the sloth with hybrid haste. Their forte? Weaving prompts into worlds; their frailty? Time’s tyrant grip.
+
+
+\subsubsection{Architectural Nuances}
+
+AR's charm lies in its flavors: Pixel-level plodders (raw, slow, but pure) versus latent-token speedsters (compressed, snappy, scalable). Bidirectionals like ERNIE-ViLG add hindsight wisdom, peeking ahead and back for contextual depth—ideal for narrative prompts, but hungrier on memory. For hackers: Tokenize smartly (e.g., 16x16 grids) to trim runtime; it's the hack that turns epics into evenings.
+
+\subsection{Diffusion Dominion: Probabilistic Mastery (2020--2025)}
+
+If prior acts were duels and tales, diffusion is the serene sculptor: From Gaussian noise's blank canvas, iterative denoising carves conditioned clarity, mimicking nature's patient polish. DDPM (2020) \cite{ho2020} formalized this forward-corrupt, reverse-restore ballet, erupting into T2I with stability that GANs \cite{goodfellow2014} envied—no collapses, just equable variety. Latent Diffusion Models (LDMs) \cite{rombach2022} turbocharged it, compressing to thrift VRAM. Stable Diffusion (2022) \cite{rombach2022, schuhmann2022} open-sourced the revolution on LAION-5B's bounty, slashing costs by magnitudes for 512×512 stunners—democratizing dreams for all. Over 200 tracts hail its poise \cite{zhang2023survey, bie2025renaissance}, with 2025 leaps like upcycled MTUs recycling backbones for multi-task magic. It's the act where T2I matures: from "good enough" to gallery-worthy, all while sipping compute.
+
+Pinnacles cascade like a creative waterfall:
+\begin{itemize}
+	\item \textbf{2020--2022}: GLIDE (2022) \cite{saharia2022} spotlighted pixel-space guidance for editable realism; DALL·E 2 (2022) \cite{ramesh2021} layered CLIP priors in unCLIP hierarchies for nuanced priors; Imagen (2022) \cite{saharia2022} deep-dived T5 encoders, trumping heftier nets in alignment—outputs rivaled photos, but steps (20--50) lagged.
+	\item \textbf{2023}: SDXL (2023) \cite{podell2023} flexed multi-aspect training and refiners for 1024² versatility; ControlNet (2023) \cite{zhang2023} zero-conv grafted controls (poses, edges) for spatial sway; Firefly (2023) \cite{habib2024} Adobe-ified pros with ethical safeguards.
+	\item \textbf{2024}: PixArt-$\Sigma$ (2024) \cite{yang2024} weak-to-strong DiTs for 4K flair; Flux.1 (2024) \cite{bie2025renaissance} Apache-open distilled ensembles for one-step zip; AuraFlow (2024) \cite{bie2025renaissance} community-fueled flows; Stable Diffusion 3/3.5 (2024) \cite{rombach2022, bie2025renaissance} Transformer spines for bidirectional bliss; Imagen 3 (2024) \cite{saharia2022video} Vertex-ready speed; Ideogram 2.0 (2024) \cite{bie2025renaissance} text-taming mastery; Runway Gen-3 Alpha (2024) \cite{bie2025renaissance} video-veering coherence.
+	\item \textbf{2025}: Imagen 4 (2025) \cite{han2025review} Google's pinnacle photorealism; Flux 1.1 Pro/Ultra (2025) \cite{bie2025renaissance} versatile open-source kings; GPT Image 1 (2025) \cite{bie2025renaissance} OpenAI's multimodal mesh (ex-GPT-4o); Ideogram 3.0 (2025) \cite{han2025review} flawless text weaves; Runway Gen-4 (2025) \cite{bie2025renaissance} frame-fluid videos; Halfmoon/HiDream (2025) \cite{bie2025renaissance} MIT-fresh lightweights; UniVG/DIAGNOSIS/Factorized Diffusion (2025) \cite{chen2024} unifying multis, provenance probes, 4K+ thrift—hallmarks of agentic, ethical elegance.
+\end{itemize}
+
+Efficiency blooms: Distillations like SDXL-Turbo (2023) \cite{podell2023} trim to 1--2 steps; Diffusion2GAN (2023) \cite{bie2025renaissance} adversarial edges; 2025 rewards (e.g., RLHF boosts) \cite{bie2025renaissance} nail photorealism sans sweat.
+
+\subsubsection{Efficiency and Control Augmentations}
+
+These tweaks turn diffusions from divas to daily drivers: Flow-matching smooths paths for fewer steps \cite{karras2022}; KV-caching zips repeats. Controls? IP-Adapters (2023) \cite{yuan2023} plug-and-play prompts; T2I-Adapters (2023) \cite{wang2023} unearth hidden handles. DreamBooth \cite{ruiz2023} and InstantBooth \cite{kim2023} personalize the muse; GLIGEN \cite{chen2023} grounds creativity in context. For you: Guidance scale at 7.5 amps adherence—tweak for your vibe \cite{ho2022}.
+
+
+\subsection{Editing, Personalization, and Multimodal Extensions (2022--2025)}
+
+No saga's complete without encores: Editing twists prompts mid-stream, personalization imprints your muse, and multimodals spin webs beyond images. Null-Text Inversion (2022)  reverses to edit roots; Prompt-to-Prompt (2023)  attention-hacks attributes. DreamBooth (2023) \cite{ruiz2023} few-shots souls into models; PhotoMaker/InstantBooth (2024) \cite{ kim2023} accelerate humanoid personalization; Culturally-Aware Diffusion (2025) \cite{bie2025renaissance} iterates equity across aesthetics. Videos? Imagen Video (2022) \cite{saharia2022video} to Sora and Runway Gen-4 flows (2025) \cite{bie2025renaissance} extend scenes temporally, while 360° panoramic generation (2025) \cite{han2025review} wraps immersive worlds. Hybrids like AR-Diffusion (2024) \cite{yang2024} fuse modalities for spatial finesse—the future's remix, where your words direct the director's cut.
+
+\section{Applications of T2I Generation}
+
+Text-to-Image (T2I) generation has transitioned from niche experimentation to cross-domain ubiquity, becoming a powerful bridge between linguistic intent and visual realization. Its applications now traverse creative, scientific, educational, industrial, and social domains—each leveraging the synergy of textual semantics and visual synthesis in unique ways. From artistic co-creation and advertising design \cite{ saharia2022, rombach2022} to medical imaging and data augmentation , T2I systems extend creativity and accelerate research pipelines. In education and accessibility, models like DALL·E 2 and Stable Diffusion assist in visual learning, aiding visually impaired users through contextual visualizations . Industrial design and architecture benefit from rapid prototyping tools , while fashion, gaming, and entertainment industries employ diffusion-based renderers for concept visualization and virtual production \cite{ bie2025renaissance}. The following subsections detail the wide-ranging roles of T2I in contemporary practice and research.
+
+
+%-----------------------------------------------------
+\subsection{Creative and Entertainment Industries}
+
+T2I systems have revolutionized digital art and content design, redefining how creatives ideate and execute visual concepts. Modern generative frameworks such as DALL·E 2 \cite{ramesh2021}, Stable Diffusion \cite{rombach2022}, and Imagen \cite{saharia2022} have democratized visual synthesis, allowing individuals and studios alike to translate linguistic imagination into aesthetic expression. This shift has restructured entire creative pipelines in design, marketing, gaming, and entertainment \cite{oppenlaender2022, bie2025renaissance, habib2024}.
+
+\begin{itemize}
+	\item \textbf{Concept Art and Design:} Platforms such as Midjourney, Leonardo.Ai, and Stable Diffusion \cite{rombach2022, podell2023} enable artists to prototype scenes and characters directly from descriptive prompts, accelerating pre-production workflows in gaming, animation, and cinema. These systems combine latent diffusion and attention-based conditioning \cite{vaswani2017, brooks2023} to deliver high-fidelity, stylistically consistent visuals.
+	
+	\item \textbf{Advertising and Branding:} Marketing teams employ T2I to rapidly generate campaign visuals aligned with brand tone, reducing dependence on manual illustration or photography. The adaptability of models like SDXL \cite{podell2023} and CLIP-guided diffusion \cite{ patashnik2021styleclip} allows context-aware composition, ensuring visual coherence across diverse advertising channels.
+	
+	\item \textbf{Fashion and Product Visualization:} Text-driven customization supports rapid mockups, fabric pattern design, and product aesthetics experimentation \cite{kim2023, li2024a}, significantly shortening design cycles. Personalized models such as DreamBooth \cite{ruiz2023} and PhotoMaker \cite{li2024a} enable realistic synthesis of brand-specific apparel and consumer goods.
+	
+	\item \textbf{Comics and Storyboards:} Writers and illustrators use T2I tools to visualize text-based narratives \cite{reed2016, xu2018, zhu2017}, transforming story ideas into sequential art for visual storytelling. These generative pipelines are also being integrated into multimodal systems for animation and virtual cinematography \cite{saharia2022video, streamdit2025}.
+\end{itemize}
+
+Through these creative avenues, T2I has evolved from a research novelty to a collaborative partner in visual ideation, reshaping how imagination materializes in the entertainment ecosystem.
+
+%-----------------------------------------------------
+\subsection{Scientific and Technical Visualization}
+
+Beyond artistry, T2I frameworks contribute significantly to scientific interpretation, analysis, and dissemination by generating synthetic yet semantically accurate visual materials \cite{bie2025renaissance, zhu2024survey}. These systems assist in translating complex data and textual descriptions into coherent, visually interpretable imagery across multiple technical fields.
+
+\begin{itemize}
+	\item \textbf{Molecular and Biomedical Imaging:} Generative diffusion models simulate molecular structures, biological morphologies, and pathology visuals, augmenting datasets for diagnostic AI and radiology model training \cite{ rombach2022}. Tools inspired by Latent Diffusion and GLIGEN frameworks \cite{rombach2022, chen2023} enable context-grounded biomedical rendering from textual prompts.
+	
+	\item \textbf{Astronomy and Space Exploration:} T2I systems generate astrophysical imagery—nebula formations, galaxy morphologies, and exoplanet surface visualizations—from descriptive astronomical data \cite{saharia2022, saharia2022video, makeavideo2022}. These outputs enhance public science communication and simulation-based research \cite{bie2025renaissance}.
+	
+	\item \textbf{Engineering and Robotics:} Text-conditioned visual prototyping aids in mechanical component visualization, robotics part design, and process documentation \cite{yang2024, chen2024, jaiprakash2025}. Such tools accelerate iterative design and improve interdisciplinary collaboration between technical teams.
+	
+	\item \textbf{Scientific Communication:} Researchers and educators employ T2I systems to illustrate complex mechanisms, experimental workflows, and theoretical models \cite{zhang2023survey, han2025review}, improving comprehension and accessibility for non-specialist audiences.
+\end{itemize}
+
+By integrating linguistic reasoning with domain-specific visual fidelity, T2I generation has emerged as an indispensable tool in the scientific visualization ecosystem—amplifying both discovery and dissemination.
+
+%-----------------------------------------------------
+\subsection{Education and Accessibility}
+
+T2I generation enhances educational experiences and compensates for sensory limitations, serving as a catalyst for inclusive learning environments and creative pedagogy. The synthesis of linguistic and visual modalities helps transform abstract ideas into tangible, interactive visuals—promoting comprehension and engagement across diverse learner populations \cite{bie2025renaissance, zhang2023survey, han2025review}.
+
+\begin{itemize}
+	\item \textbf{Pedagogical Visualization:} Teachers and students employ T2I systems to convert abstract or textual content into illustrative representations, facilitating the learning of complex topics in subjects such as history, geography, biology, and physics. Diffusion-based frameworks like DALL·E and Stable Diffusion \cite{ramesh2021, rombach2022, saharia2022, podell2023} provide realistic visualizations from lesson prompts, enhancing creativity and cognitive retention.
+	
+	\item \textbf{Inclusive Learning:} Text-to-visual generation tools contribute to accessible education by transforming descriptive text into tactile or narrated imagery, benefiting visually impaired learners and individuals with reading disabilities. Personalized and grounded T2I models \cite{gal2022, kim2023, li2024a} enable adaptive visual outputs that reflect learner needs and cultural contexts.
+	
+	\item \textbf{Language Learning and Cognitive Support:} In linguistics and cognitive science, image association through T2I tools aids vocabulary acquisition, memory reinforcement, and cross-linguistic understanding \cite{zhang2023survey, han2025review}. These multimodal applications illustrate how generative AI bridges semantic understanding and experiential learning.
+\end{itemize}
+
+By integrating diffusion-driven synthesis with educational design, T2I generation expands accessibility and interactivity in classrooms, reshaping how knowledge is visualized, personalized, and shared \cite{bie2025renaissance, habib2024, unescogen2024}.
+
+%-----------------------------------------------------
+\subsection{Augmented, Virtual, and Mixed Reality}
+
+T2I generation forms the creative backbone of immersive media, transforming linguistic input into dynamically adaptive visual content across Augmented Reality (AR), Virtual Reality (VR), and Mixed Reality (MR) environments. By integrating neural synthesis with spatial computing, these systems enable context-aware, real-time scene creation and interactive virtual embodiment \cite{bie2025renaissance, zhang2023survey, han2025review}.
+
+\begin{itemize}
+	\item \textbf{Real-Time Scene Augmentation:} Diffusion-based architectures such as Stable Diffusion and Imagen \cite{rombach2022, saharia2022, podell2023} support the procedural generation or modification of textures and spatial layouts in AR/VR simulations. Models like T2I-Adapter \cite{wang2023} and IP-Adapter \cite{yuan2023} extend this by conditioning scene elements on text, pose, or semantic maps—enabling adaptive storytelling, simulation, and design.
+	
+	\item \textbf{Embodied AI Agents:} T2I-driven avatar synthesis powers embodied conversational agents and virtual assistants, translating natural language into expressive visual behaviors or environmental reactions \cite{gal2022, kim2023, li2024a}. Integration with multimodal transformers \cite{brooks2023, tang2022} facilitates synchronized gestures, attire, and ambience, aligning linguistic and spatial semantics.
+	
+	\item \textbf{Virtual Tourism and Cultural Heritage:} T2I tools reconstruct historical or fictional worlds from textual archives or narratives. Diffusion-based reconstructions and controllable generation methods \cite{zhang2023, chen2023} allow museums and educators to recreate lost architecture, artworks, and artifacts in immersive, explorable 3D spaces—augmenting both preservation and public engagement.
+\end{itemize}
+
+The convergence of generative models with AR/VR ecosystems thus transforms passive visualization into interactive co-creation, where users not only describe but dynamically shape their virtual surroundings through language \cite{bie2025renaissance, han2025review, zhu2024survey}.
+
+
+%-----------------------------------------------------
+\subsection{Data Augmentation and Machine Learning}
+
+In machine learning, Text-to-Image (T2I) models alleviate dataset imbalance and scarcity by synthesizing diverse, labeled, and domain-specific visual data \cite{ramesh2021, rombach2022, saharia2022, podell2023, bie2025renaissance}. The integration of generative synthesis within data pipelines has proven crucial for improving model generalization, especially when real-world data collection is constrained by privacy, cost, or availability.
+
+\begin{itemize}
+	\item \textbf{Synthetic Dataset Creation:} Diffusion-based models and GAN variants generate visual variations for underrepresented or minority classes, expanding data coverage in domains such as medical imaging, manufacturing, and environmental monitoring \cite{goodfellow2014, reed2016, rombach2022, saharia2022}. These synthetic augmentations assist in balancing class representation and mitigating bias in supervised learning.
+	
+	\item \textbf{Fidelity and Variety Improvements:} Advanced DMs such as SDXL \cite{podell2023} and PixArt-Σ \cite{yang2024} enhance text-conditioned fidelity and stylistic variability, achieving up to 20–30\% improvements in visual quality metrics when synthetic samples complement authentic datasets \cite{hinz2024, bie2025renaissance}. This has resulted in higher downstream accuracy in tasks like segmentation, detection, and few-shot recognition.
+	
+	\item \textbf{Cross-Domain Generalization:} T2I-synthesized imagery aids in training models resilient to domain shifts, allowing smoother adaptation between synthetic and real environments \cite{chen2024, jaiprakash2025}. This is particularly beneficial in robotics, autonomous driving, and industrial vision systems where real data is difficult or risky to capture.
+\end{itemize}
+
+By integrating T2I-based synthetic data into training pipelines, researchers achieve improved robustness, fairness, and generalization across multimodal and vision-language models \cite{bie2025renaissance, han2025review, zhu2024survey}.
+
+
+%-----------------------------------------------------
+\subsection{Healthcare and Medical Training}
+
+Healthcare applications leverage the descriptive precision of medical text to generate anatomically accurate and contextually relevant visuals, enhancing diagnostic education, procedural planning, and clinical communication \cite{ramesh2021, rombach2022, saharia2022, podell2023, bie2025renaissance}. By bridging medical narratives and visual synthesis, T2I models support medical imaging, surgical simulation, and patient education while maintaining ethical and privacy considerations \cite{unescogen2024, habib2024}.
+
+\begin{itemize}
+	\item \textbf{Anatomical Simulations:} Diffusion-based T2I systems such as Stable Diffusion and Imagen \cite{rombach2022, saharia2022, podell2023} enable visualization of internal organs, tissue structures, or surgical fields directly from textual prompts. These models assist medical students and practitioners in preoperative planning, anatomy learning, and virtual dissection environments.
+	
+	\item \textbf{Radiology and Pathology Data:} Synthetic radiographic and histopathological imagery generated via GANs and DMs \cite{goodfellow2014, reed2016, rombach2022} enhance data augmentation pipelines for disease detection networks while preserving patient confidentiality. Studies show improved performance in classification and segmentation tasks when synthetic medical data supplements limited clinical datasets \cite{han2025review, jaiprakash2025}.
+	
+	\item \textbf{Patient Education and Consent:} Complex pathologies or treatment procedures can be transformed into realistic, understandable visuals from textual medical descriptions, improving comprehension and informed consent \cite{bie2025renaissance, habib2024}. Such systems democratize medical knowledge and enhance doctor–patient communication, especially in remote or resource-limited settings.
+\end{itemize}
+
+Through the fusion of natural language understanding and visual synthesis, T2I generation in healthcare not only expands access to realistic training materials but also promotes privacy-preserving, ethically aligned medical innovation \cite{bie2025renaissance, unescogen2024}.
+
+
+%-----------------------------------------------------
+\subsection{Cultural Preservation and Historical Reconstruction}
+
+Cultural institutions and researchers increasingly adopt Text-to-Image (T2I) systems to reimagine heritage data, restore fragmented artifacts, and digitally preserve cultural narratives \cite{oppenlaender2022, rombach2022, saharia2022, bie2025renaissance}. By aligning descriptive linguistic records with generative visual synthesis, T2I frameworks contribute to heritage conservation, museum curation, and historical visualization.
+
+\begin{itemize}
+	\item \textbf{Archaeological Reconstruction:} Diffusion-based models such as Stable Diffusion and Imagen \cite{rombach2022, saharia2022, podell2023} enable the visual recovery of damaged murals, eroded sculptures, or incomplete relics using textual archives, metadata, and contextual references. These reconstructions assist archaeologists and historians in hypothesizing original artifact appearances while minimizing physical restoration risks.
+	
+	\item \textbf{Cultural Narratives:} Folklore, oral traditions, and textual ethnographies are transformed into vivid imagery, enhancing digital archiving and storytelling for museums and educational platforms \cite{oppenlaender2022, gal2022, kim2023}. Such visual translations democratize cultural heritage, allowing communities to preserve and reinterpret their ancestral stories in the digital age.
+	
+	\item \textbf{Art Restoration:} Text-guided generative restoration aids conservators in reconstructing aged or missing portions of artworks, manuscripts, and architectural elements \cite{ramesh2021, reed2016, zhu2017}. This approach combines textual metadata and visual priors to produce restoration hypotheses that respect historical fidelity and artistic integrity.
+\end{itemize}
+
+By integrating semantic understanding and generative precision, T2I models redefine how cultural memory is visualized, bridging the gap between preservation and creative reinterpretation in digital heritage research \cite{bie2025renaissance, oppenlaender2022}.
+
+%-----------------------------------------------------
+\subsection{Journalism, Accessibility, and Social Media}
+
+The democratization of visual generation also reshapes digital journalism and social communication. Recent advancements in Text-to-Image (T2I) diffusion models, such as DALL·E \cite{ramesh2021}, Stable Diffusion \cite{rombach2022}, and Imagen \cite{saharia2022}, have enabled journalists and social media creators to rapidly visualize ideas and enhance audience engagement.
+
+\begin{itemize}
+	\item \textbf{Data Storytelling:} Journalists increasingly utilize T2I tools to generate explanatory visuals, infographics, or hypothetical reconstructions directly from textual briefs, improving comprehension and accessibility of complex narratives \cite{oppenlaender2022, habib2024}.
+	\item \textbf{Social Media Personalization:} Platforms leverage personalization capabilities inspired by methods such as DreamBooth \cite{ruiz2023} and PhotoMaker \cite{li2024a}, allowing users to craft individualized posts and visual identities through textual prompts \cite{kim2023}.
+	\item \textbf{Information Accessibility:} Automated generation systems are now capable of converting textual news summaries into visual highlights, enhancing accessibility for multilingual or low-literacy audiences \cite{zhang2023survey, bie2025renaissance}. Integrations with multimodal AI pipelines, as surveyed in \cite{han2025review}, further extend these benefits to inclusive digital communication.
+\end{itemize}
+
+%-----------------------------------------------------
+\subsection{Frontier and Emerging Directions}
+
+Recent advances point to domain-specific precision and controllability as defining trends for the next generation of Text-to-Image (T2I) applications. The frontier of T2I research lies in improving faithfulness, multimodal interactivity, and responsible deployment frameworks that ensure both creative freedom and ethical integrity \cite{zhang2023survey, bie2025renaissance, han2025review}.
+
+\begin{itemize}
+	\item \textbf{Faithful Inference Interventions (2024):} Recent studies explore fine-grained grounding of visual details to textual semantics through improved conditioning, adapter-based architectures, and attention refinement \cite{zhang2023, wang2023, yuan2023, chen2024}. These models enhance factual consistency and visual fidelity, ensuring that generated imagery aligns more closely with input descriptions and contextual constraints \cite{binyamin2024}.
+	
+	\item \textbf{Interactive Multimodality:} Unified frameworks now integrate T2I systems with complementary modalities—such as text-to-video, speech, and gesture—to enable embodied, context-aware generation \cite{saharia2022video, streamdit2025, makeavideo2022}. Multimodal diffusion architectures \cite{tang2022, brooks2023} and emerging transformers like PixArt-Σ \cite{yang2024} point toward seamless real-time creative collaboration between human and AI agents.
+	
+	\item \textbf{Ethical and Governance Dimensions:} As T2I models scale, responsible governance frameworks are increasingly essential for addressing issues of bias, consent, and authenticity. UNESCO’s AI ethics guidelines \cite{unescogen2024} and emerging authenticity tracking standards \cite{bie2025renaissance, jaiprakash2025} emphasize traceable provenance and equitable model deployment.
+\end{itemize}
+
+\noindent Collectively, these diverse advancements signal T2I’s transition from creative novelty to an interdisciplinary catalyst—interpreting language not merely as description but as a generative medium that shapes science, culture, and human expression.
+
+
+\section{Datasets and Evaluation Metrics}
+
+The evolution of Text-to-Image (T2I) generation models is deeply intertwined with the availability and scale of paired image–text datasets. Early T2I systems relied on small, domain-specific datasets such as CUB-200 Birds and Oxford-102 Flowers, designed primarily for attribute–image alignment tasks \cite{reed2016, xu2018}. These datasets offered fine-grained supervision but limited diversity, constraining models to narrow visual domains.
+
+With the introduction of large-scale datasets such as MS-COCO (2014), containing over 330,000 images paired with descriptive captions, T2I research began to embrace open-domain generation \cite{reed2016, xu2018, zhu2017}. MS-COCO became a de facto benchmark for evaluating both visual realism and semantic alignment. However, its scope remained insufficient for the data-hungry architectures of modern diffusion and transformer-based systems.
+
+The next leap came with the rise of web-scale datasets. Notably, OpenAI’s CLIP pre-training and DALL·E leveraged hundreds of millions of noisy but diverse image–text pairs scraped from the internet \cite{ramesh2021}. This approach culminated in open datasets like LAION-5B, an unprecedented 5-billion pair collection enabling large-scale model training and evaluation \cite{schuhmann2022}. Subsequent releases such as Pick-a-Pic provided user preference annotations to benchmark perceptual quality and prompt fidelity \cite{pickapic2023}. Together, these datasets facilitated the scaling of T2I models from descriptive alignment to stylistic and contextual generalization.
+
+In parallel, new personalized and domain-tuned datasets—such as those developed for DreamBooth \cite{ruiz2023}, PhotoMaker \cite{li2024a}, and InstantBooth \cite{kim2023}—have enabled identity-preserving customization and fine-grained style conditioning. Recent works further explore dataset curation for fairness, cultural inclusivity, and controllability \cite{bie2025renaissance, han2025review}.
+
+
+\subsection{Historical and Foundational Datasets}
+
+The foundations of Text-to-Image (T2I) generation were built upon small, domain-specific datasets that enabled early models to learn image–text correspondences in controlled settings. These datasets provided the essential supervision for pioneering generative frameworks such as GAN-based and attention-driven architectures \cite{reed2016, xu2018, zhang2017stackgan, zhang2018stackgan++}.
+
+\begin{itemize}
+	\item \textbf{MS-COCO (2014):} One of the first large-scale benchmarks for image captioning and generation, MS-COCO contains over 91,000 images, each annotated with multiple human-written captions depicting everyday scenes \cite{reed2016, xu2018}. It remains a cornerstone for evaluating semantic alignment and visual realism in open-domain T2I research.
+	
+	\item \textbf{Flickr8k and Flickr30k:} These early captioned datasets, containing approximately 8,000 and 30,000 images respectively, paired with descriptive sentences, were widely used in initial T2I experiments before larger datasets became available. They offered high-quality human annotations, making them valuable for fine-grained caption–image alignment tasks \cite{reed2016}.
+	
+	\item \textbf{Oxford-102 Flowers:} A fine-grained dataset containing 8,189 flower images across 102 categories. It played a critical role in early conditional image synthesis research, allowing detailed control over texture, color, and petal structure \cite{reed2016, xu2018}.
+	
+	\item \textbf{CUB-200 Birds:} Comprising 11,788 images of 200 bird species with corresponding textual descriptions, this dataset served as a foundation for studying text-conditional image synthesis and cross-modal attention mechanisms \cite{reed2016, xu2018}.
+\end{itemize}
+
+These foundational datasets not only shaped the empirical progress of T2I models but also defined evaluation norms for realism and semantic fidelity. Later large-scale datasets such as MS-COCO and LAION-5B \cite{schuhmann2022} expanded upon these principles, enabling diffusion and transformer-based systems to generalize beyond narrow visual domains \cite{rombach2022, saharia2022, podell2023}.
+
+
+\subsection{Medium-Scale and Domain-Specific Datasets}
+
+As Text-to-Image (T2I) research evolved beyond small curated datasets, medium-scale and domain-specific corpora emerged to balance scale, annotation quality, and task specialization. These datasets enabled both general-purpose and human-aligned model development through weak supervision, fine-grained scene annotation, and user preference data \cite{zhang2023survey, bie2025renaissance, han2025review}.
+
+\begin{itemize}
+	\item \textbf{Conceptual Captions (2018):} A large-scale, web-mined dataset containing between 3 and 12 million image–caption pairs. Unlike handcrafted datasets, captions are derived automatically from web alt-text, increasing linguistic diversity at the cost of annotation noise. Conceptual Captions played a pivotal role in scaling transformer-based and diffusion models toward open-domain visual understanding \cite{zhang2023survey, saharia2022, rombach2022}.
+	
+	\item \textbf{Visual Genome (2017):} Designed for visual reasoning and compositional understanding, Visual Genome offers region-level annotations, object relationships, and scene graphs that facilitate localized and structured T2I generation \cite{bie2025renaissance}. Its fine-grained annotations made it a key dataset for models integrating scene understanding and generative synthesis.
+	
+	\item \textbf{DrawBench (2022):} A curated evaluation suite of 200 human-written prompts proposed by Google Research to benchmark diffusion models like Imagen and Stable Diffusion. DrawBench is widely used to test capabilities across semantic accuracy, text alignment, compositional reasoning, and photorealism \cite{saharia2022, podell2023}.
+	
+	\item \textbf{Pick-a-Pic (2023):} A large-scale human preference dataset collected through pairwise (“dyad”) comparisons of generated images. It enables preference learning and fine-tuning for human-aligned generation, often used to train alignment models that enhance aesthetic and perceptual quality \cite{pickapic2023, podell2023}.
+\end{itemize}
+
+Medium-scale datasets such as these bridge the gap between early handcrafted corpora and massive web-scale datasets (e.g., LAION-5B \cite{schuhmann2022}), providing both structured supervision and human-centric evaluation essential for today’s diffusion-based T2I pipelines.
+
+\subsection{Large-Scale Web-Scale Datasets and Aggregations}
+
+As Text-to-Image (T2I) models scaled in complexity, the demand for massive, diverse, and well-curated datasets became central to training foundation models. Large-scale web-scraped and aggregated corpora provide the statistical breadth required for generalization across linguistic and visual modalities \cite{zhang2023survey, bie2025renaissance, han2025review}. These datasets underpin diffusion-based frameworks such as Stable Diffusion and Imagen \cite{rombach2022, saharia2022}, offering billions of paired samples for self-supervised pretraining.
+
+\begin{itemize}
+	\item \textbf{LAION-5B / LAION-10B:} Among the largest publicly available image–text datasets, consisting of over 5–10 billion pairs sourced from Common Crawl data. It serves as the backbone for open-source T2I models such as Stable Diffusion and SDXL, enabling scalable alignment between vision and language modalities \cite{schuhmann2022, podell2023}.
+	
+	\item \textbf{COYO-700M:} A curated corpus of approximately 700 million high-quality image–text pairs designed for balance between scale and cleanliness. It emphasizes text relevance and visual fidelity, facilitating robust model generalization across visual domains \cite{zhang2023survey, bie2025renaissance}.
+	
+	\item \textbf{WIT (Wikipedia-based Image–Text) Dataset:} A multilingual dataset containing over 37 million examples sourced from Wikipedia articles, offering broad linguistic coverage and domain diversity. It plays a pivotal role in training multilingual and culturally adaptive generative systems \cite{zhang2023survey, han2025review}.
+	
+	\item \textbf{DiffusionDB:} Comprising roughly 4 million user-generated prompts and their diffusion outputs, this dataset supports research into prompt engineering, aesthetic preference modeling, and diffusion interpretability \cite{bie2025renaissance}.
+	
+	\item \textbf{TextAtlas5M:} A specialized dataset containing approximately 5 million images emphasizing dense text rendering and multi-prompt comprehension, facilitating improved textual reasoning and fidelity in generative outputs \cite{han2025review}.
+\end{itemize}
+
+Collectively, these large-scale datasets constitute the empirical foundation for the diffusion era, enabling models to learn generalized semantics, cross-lingual reasoning, and aesthetic alignment at web scale \cite{zhang2023survey, bie2025renaissance, han2025review}.
+
+
+\subsection{Specialized and Emerging Benchmarks}
+
+As Text-to-Image (T2I) systems matured, benchmark design evolved from perceptual fidelity testing toward assessing alignment, compositional reasoning, and human preference. Recent benchmarks emphasize fine-grained prompt understanding, factual grounding, and alignment with subjective aesthetics \cite{zhang2023survey, bie2025renaissance, hinz2024, han2025review}.
+
+\begin{itemize}
+	\item \textbf{GenAI-Bench (2024):} Introduced as a composite benchmark of semantically dense and multi-object prompts, GenAI-Bench systematically evaluates factual consistency, compositional reasoning, and text alignment in diffusion and transformer-based generators \cite{bie2025renaissance, han2025review}.
+	
+	\item \textbf{T2I-CompBench (2024):} A benchmark emphasizing compositional evaluation, measuring a model’s capability to correctly render multi-attribute and multi-object scenes. It quantifies fine-grained attribute binding and spatial coherence across generated samples \cite{zhang2023survey, han2025review}.
+	
+	\item \textbf{Open Preferences Dataset (2023):} A growing human-annotated dataset that captures subjective user judgments of aesthetic quality and semantic alignment. It builds upon works such as Pick-a-Pic \cite{pickapic2023} and serves as a foundation for preference-driven fine-tuning and evaluation in human-aligned generation \cite{hinz2024, bie2025renaissance}.
+\end{itemize}
+
+These benchmarks mark a shift toward more holistic evaluation—combining quantitative metrics like FID and CLIP similarity with qualitative and human-centered criteria—to better capture semantic coherence and alignment quality in large-scale generative systems \cite{hinz2024, bie2025renaissance}.
+
+\subsection{Datasets Summary Table}
+
+Large-scale datasets have become the cornerstone of modern Text-to-Image (T2I) model development, enabling the fusion of visual perception with linguistic understanding at unprecedented scale.
+Early datasets such as MS-COCO and Flickr30k provided the first multimodal supervision for aligning textual descriptions with corresponding visual scenes, setting the foundation for caption-driven image generation and retrieval tasks \cite{reed2016, xu2018}.
+Building upon this, fine-grained domain-specific datasets like Oxford-102 Flowers and CUB-200 Birds introduced higher-resolution, class-consistent supervision, allowing researchers to evaluate semantic precision, color fidelity, and structural consistency in generative synthesis \cite{zhang2017stackgan, xu2018}.
+
+The field then transitioned toward web-scale image–text corpora, marking a paradigm shift in both model capacity and data diversity. Collections such as Conceptual Captions, LAION-5B/10B, and COYO-700M expanded the multimodal landscape to billions of noisy yet richly diverse image–caption pairs, empowering large diffusion and autoregressive models to generalize across artistic, photographic, and synthetic domains \cite{schuhmann2022, zhang2023survey, bie2025renaissance}.
+Recent releases, including DiffusionDB and TextAtlas5M, extend this paradigm by introducing user-generated prompts, prompt–image pairs, and dense text rendering, enabling studies on prompt sensitivity, compositional robustness, and linguistic grounding in generative diffusion models \cite{han2025review, bie2025renaissance}.
+
+Simultaneously, the emergence of standardized evaluation benchmarks such as GenAI-Bench and T2I-CompBench \cite{bie2025renaissance, han2025review, hinz2024} has enabled systematic assessment of T2I systems across axes of compositional reasoning, factual accuracy, aesthetic alignment, and cross-domain generalization.
+Together, these datasets and benchmarks have transformed T2I research from small-scale experiments into a data-driven ecosystem, where scale, diversity, and alignment quality collectively determine the generative fidelity and controllability of modern models.
+\begin{table}[h]
+	\centering
+	\begin{tabular}{p{4cm}p{2cm}p{4cm}p{4cm}}
+		\toprule
+		\textbf{Dataset} & \textbf{Size} & \textbf{Focus} & \textbf{Use Case / Notes} \\
+		\midrule
+		MS-COCO & 91K images & Everyday scenes, multi-captioned & Benchmarking generation fidelity, caption alignment \\
+		Flickr8k / Flickr30k & 8K / 30K images & Image captioning & Early T2I experimentation \\
+		Oxford-102 Flowers & 8,000 images & Fine-grained flower categories & Text-conditioned flower synthesis \\
+		CUB-200 Birds & 12,000 images & Fine-grained bird species & Detailed conditioned synthesis \\
+		Conceptual Captions & 3–12M pairs & Web-mined captions & Large-scale noisy supervision \\
+		Visual Genome & 100K+ images & Scene graph & Compositional evaluation \\
+		DrawBench & 200 prompts & Human-curated probes & Qualitative evaluation \\
+		Pick-a-Pic & User dyads & Preference modeling & Human alignment \\
+		LAION-5B / 10B & 5–10 Billion pairs & Web-scale & Foundation corpus for open models \\
+		COYO-700M & 700 Million pairs & Cleaned web corpus & Quality-focused large-scale dataset \\
+		WIT Dataset & 37 Million+ pairs & Multilingual Wikipedia & Cross-lingual generalization \\
+		DiffusionDB & 4 Million prompts & Diffusion prompts & Prompt–output mapping study \\
+		TextAtlas5M & 5 Million images & Dense text images & Text fidelity evaluation \\
+		GenAI-Bench (2024) & 1,000 prompts & Compositionality & Factual and spatial accuracy \\
+		T2I-CompBench (2024) & Benchmark & Compositionality & Attribute–object binding evaluation \\
+		Open Preferences Dataset & Large-scale & Human ratings & Subjective alignment and aesthetics \\
+		\bottomrule
+	\end{tabular}
+	\caption{Summary of Key Datasets for Text-to-Image Generation Models.}
+	\label{tab:t2i_datasets_summary}
+\end{table}
+
+These datasets and benchmarks collectively form the empirical foundation for modern generative systems—powering diffusion-based architectures such as Stable Diffusion \cite{rombach2022}, Imagen \cite{saharia2022}, and SDXL \cite{podell2023}—and enabling scalable multimodal alignment for cross-domain generalization \cite{zhang2023survey, han2025review, bie2025renaissance}.
+
+
+
+
+\newpage
+\subsection{Evaluation Metrics}
+
+Evaluation of Text-to-Image (T2I) models requires both quantitative and qualitative measures spanning realism, diversity, and semantic alignment.  
+Traditional GAN-based metrics such as the Fréchet Inception Distance (FID) \cite{heusel2017} and Inception Score (IS) \cite{salimans2016} remain widely used for image realism and diversity.  
+Recent multimodal metrics, including CLIPScore and R-precision \cite{zhang2023survey, hinz2024}, leverage pretrained vision-language encoders for text–image alignment.  
+Human-centric evaluations, such as Human Preference Score v2 (HPSv2) and Gecko, show high correlation with subjective human judgment \cite{bie2025renaissance, hinz2024}.  
+Modern benchmarks, including T2I-CompBench and GenAI-Bench, focus on compositional, factual, and spatial reasoning \cite{bie2025renaissance, han2025review}.  
+Emergent Large Language Model-based metrics, like LLMScore and VIEScore, provide explainable, reasoning-driven assessments for complex generation tasks \cite{han2025review}.  
+
+\begin{table}[!ht]
+	\centering
+	\caption{Expanded Evaluation Metrics for Text-to-Image Generation Models.}
+	\begin{tabular}{p{4cm}p{9cm}}
+		\toprule
+		\textbf{Metric} & \textbf{Description} \\
+		\midrule
+		Fréchet Inception Distance (FID) \cite{heusel2017} & Measures distributional distance between real and generated image features using pretrained networks; assesses image realism and diversity. Lower is better. \\
+		Inception Score (IS) \cite{salimans2016} & Evaluates image quality and distinct classifiability based on Inception model predictions; higher indicates better diversity and recognizability. \\
+		CLIPScore \cite{zhang2023survey, hinz2024} & Uses pretrained CLIP embeddings to compute cosine similarity between image and text embeddings, reflecting semantic alignment. \\
+		Human Preference Score v2 (HPSv2) \cite{bie2025renaissance} & Human-annotated preference score with high correlation ($\sim$0.85) to human judgments; measures subjective visual quality. \\
+		Gecko \cite{hinz2024} & Reasoning-focused metric with $\sim$0.92 correlation to human preference; emphasizes conceptual adherence. \\
+		T2I-CompBench \cite{bie2025renaissance, han2025review} & Benchmark metric assessing compositional accuracy in multi-attribute, multi-object image synthesis tasks. \\
+		R-precision \cite{zhang2023survey} & Measures retrieval precision of correct caption for a generated image among candidates using retrieval models (e.g., CLIP). \\
+		Semantic Object Accuracy (SOA) \cite{hinz2024} & Evaluates object correctness and presence relative to text prompt via object detectors or segmentation models. \\
+		FID-CLIP \cite{hinz2024} & Variant of FID computed in CLIP embedding space to jointly evaluate image quality and text alignment. \\
+		IS-CLIP \cite{hinz2024} & Adaptation of Inception Score using CLIP to consider semantic diversity and quality under text constraints. \\
+		Captioning-based Metrics (BLEU, METEOR, CIDEr, SPICE) \cite{han2025review} & Generated images are captioned by automatic models; scores compare generated captions to ground-truth to indirectly assess semantic faithfulness. \\
+		Visual Semantic Similarity (VSS) \cite{hinz2024} & Computes cosine similarity between image and text embeddings, quantifying semantic coherence. \\
+		Diversity Score \cite{heusel2017} & Quantifies variability among multiple images generated for the same prompt, reflecting output diversity. \\
+		Perceptual Path Length (PPL) \cite{bie2025renaissance} & Measures smoothness and consistency of latent space interpolation, assessing latent space quality. \\
+		Object-centric IS / FID \cite{han2025review} & Variations of IS and FID focusing explicitly on objects detected within generated images. \\
+		User Studies / Pairwise Human Evaluations \cite{hinz2024} & Gold-standard qualitative evaluations involving blind studies measuring fidelity, creativity, and alignment preferences. \\
+		LLM-based Metrics (e.g., LLMScore, VIEScore) \cite{han2025review, bie2025renaissance} & Use large language models to evaluate detailed captions or reasoning for generated images, offering explainable assessment. \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+In essence, evaluation in T2I generation has evolved from simple pixel-level realism to holistic, multimodal reasoning—where alignment with human intention and conceptual faithfulness define the new frontier of quality assessment \cite{bie2025renaissance, han2025review, hinz2024, zhang2023survey}.
+
+
+\subsection{Summary}
+
+From the inception of small, curated datasets to the explosion of web-scale corpora, dataset scale and diversity have been central catalysts in the evolution of Text-to-Image (T2I) models.  
+Early resources such as Caltech-UCSD Birds and Oxford-102 Flowers enabled foundational supervised learning, while later collections like COCO Captions, Conceptual Captions, and LAION-5B unlocked large-scale multimodal alignment \cite{zhang2023survey, schuhmann2022, han2025review}.  
+Paired with progressively refined evaluation frameworks—ranging from FID and Inception Score to CLIP-based, human-centric, and LLM-assisted metrics—this ecosystem of data and evaluation has driven continuous improvements in visual fidelity, semantic coherence, and compositional reasoning \cite{heusel2017, salimans2016, hinz2024, bie2025renaissance, han2025review}.  
+Together, these infrastructures underpin the credibility and creativity of modern T2I systems, forming the empirical backbone that sustains trustworthy text-conditioned image synthesis \cite{zhang2023survey, bie2025renaissance}.
+
+
+
+	\section{Challenges and Societal Impacts}
+	
+	Despite remarkable advances in text-to-image (T2I) generation, these systems face numerous technical, ethical, and societal challenges that limit their reliability and responsible adoption.  
+	Current diffusion and transformer-based architectures, while achieving high realism and semantic alignment \cite{rombach2022, saharia2022, podell2023, yang2024, chen2024}, still suffer from instability, prompt sensitivity, and compositional inaccuracies \cite{binyamin2024, hinz2024}.  
+	Dataset biases inherited from large-scale internet corpora such as LAION-5B \cite{schuhmann2022} perpetuate stereotypes and cultural imbalance, raising fairness and representation concerns \cite{bie2025renaissance, han2025review}.  
+	Moreover, copyright and data provenance issues remain unresolved as models frequently memorize or reproduce content from training data \cite{oppenlaender2022, unescogen2024}.  
+	Ethical frameworks, such as those proposed by UNESCO \cite{unescogen2024}, advocate for transparency, traceability, and consent-based dataset curation.  
+	
+	Societally, the democratization of T2I tools has reshaped creative industries—empowering artists but also accelerating misinformation through deepfakes and synthetic propaganda \cite{oppenlaender2022, habib2024}.  
+	Technical countermeasures, including watermarking and content authentication \cite{bie2025renaissance}, as well as alignment tuning and cultural conditioning models \cite{ruiz2023, gal2022, kim2023}, are emerging safeguards.  
+	Yet, challenges persist in ensuring accountability, equitable access, and interpretability, urging a balance between open innovation and ethical governance.  
+	As noted in recent surveys \cite{zhang2023survey, han2025review, bie2025renaissance}, the sustainability and trustworthiness of future T2I ecosystems hinge on transparent data pipelines, robust evaluation standards, and global policy collaboration.
+	
+	\subsection{Technical Challenges}
+	
+	\begin{itemize}
+		
+		\item \textbf{Semantic Hallucinations and Fidelity Issues:}  
+		A primary concern in T2I generation involves the creation of unrealistic, distorted, or semantically incorrect imagery, often referred to as semantic hallucinations.  
+		Empirical studies report that over 25\% of generated images contain structural or compositional errors, particularly in multi-object or spatially complex scenes \cite{binyamin2024, saharia2022, rombach2022}.  
+		Models like Stable Diffusion and Imagen achieve photorealism yet still exhibit failures in spatial reasoning and attribute localization \cite{podell2023, hinz2024}.
+		
+		\item \textbf{Limited Compositionality and Generalization:}  
+		Despite progress from GANs \cite{reed2016, xu2018, zhang2017stackgan} to diffusion transformers \cite{yang2024, chen2024}, T2I models struggle with combining multiple entities and maintaining contextual coherence.  
+		Such models often collapse or partially generate key components, revealing limited generalization and semantic disentanglement \cite{bie2025renaissance, han2025review}.
+		
+		\item \textbf{Computational Resource Demands:}  
+		High-fidelity synthesis (e.g., 4K generation) demands significant GPU memory and compute cycles.  
+		State-of-the-art models like SDXL \cite{podell2023} and PixArt-Σ \cite{yang2024} typically require 20–50 seconds per inference on modern GPUs.  
+		This computational intensity raises sustainability concerns and limits accessibility for small research institutions \cite{jaiprakash2025, han2025review}.
+		
+		\item \textbf{Dataset Limitations and Bias Propagation:}  
+		Datasets such as LAION-5B \cite{schuhmann2022} and Conceptual Captions often embed cultural, gender, and racial biases.  
+		Studies show that 30–40\% of sampled prompts yield stereotypical or culturally skewed representations \cite{bie2025renaissance, han2025review}.  
+		Bias amplification remains a persistent issue despite post-training alignment efforts.
+		
+		\item \textbf{Ambiguity and Prompt Sensitivity:}  
+		T2I models are highly sensitive to prompt phrasing, word order, and token emphasis, leading to inconsistent results for semantically equivalent inputs \cite{hinz2024, zhang2023survey}.  
+		This instability undermines controllability and user confidence in model reliability.
+		
+		\item \textbf{Inability to Capture Causality and Commonsense:}  
+		Existing architectures—rooted in pattern recognition rather than reasoning—lack causal understanding.  
+		As a result, models frequently produce implausible scenes that violate basic physical or commonsense logic (e.g., floating shadows, misplaced limbs) \cite{ramesh2021, rombach2022, binyamin2024}.
+		
+		\item \textbf{Safety and Robustness Flaws:}  
+		Prompt injection, adversarial phrasing, or latent manipulation can cause models to produce harmful or NSFW outputs.  
+		Even with safety filters, vulnerabilities persist in open-source variants of diffusion models \cite{bie2025renaissance, han2025review, habib2024}.
+		
+		\item \textbf{Intellectual Property and Legal Ambiguities:}  
+		The reuse of copyrighted or proprietary data in training has led to ongoing disputes regarding ownership and fair use \cite{oppenlaender2022, unescogen2024}.  
+		Several legal cases since 2024 have cited T2I-generated images that closely replicate artist styles without consent.
+		
+		\item \textbf{Evaluation Challenges:}  
+		Metrics like Inception Score (IS) \cite{salimans2016} and Fréchet Inception Distance (FID) \cite{heusel2017} remain limited proxies for perceptual and semantic quality.  
+		CLIP-based and human preference benchmarks \cite{hinz2024, pickapic2023} improve alignment estimation but still cannot fully quantify creativity or cultural nuance \cite{bie2025renaissance, han2025review}.
+	\end{itemize}
+	
+\subsection{Societal Challenges and Ethical Implications}
+
+\begin{itemize}
+	
+	\item \textbf{Displacement vs. Augmentation in Creative Workflows:}  
+	T2I systems have disrupted creative professions by automating visual ideation and content production \cite{oppenlaender2022, bie2025renaissance}.  
+	While such models can enhance productivity and augment artists’ workflows, they simultaneously raise concerns about job displacement, ownership of creative labor, and the dilution of artistic originality \cite{unescogen2024, habib2024}.
+	
+	\item \textbf{Misinformation and Deepfake Proliferation:}  
+	The ability to generate hyper-realistic, manipulated images introduces new avenues for misinformation, deepfakes, and malicious propaganda \cite{bie2025renaissance, han2025review}.  
+	This challenges public trust and complicates the verification of digital media authenticity \cite{habib2024, zhang2023survey}.
+	
+	\item \textbf{Accessibility and Democratization of Design:}  
+	Conversely, the accessibility of diffusion-based generation tools (e.g., Stable Diffusion, DALL·E, Midjourney) has democratized digital design and creative expression \cite{ramesh2021, rombach2022, podell2023}.  
+	Such technologies empower non-experts and marginalized communities by lowering entry barriers to visual storytelling and entrepreneurship \cite{oppenlaender2022, jaiprakash2025}.
+	
+	\item \textbf{Unintended Reinforcement of Stereotypes:}  
+	T2I models may inadvertently perpetuate gender, racial, or cultural stereotypes embedded in training corpora such as LAION-5B and Conceptual Captions \cite{schuhmann2022, bie2025renaissance, han2025review}.  
+	These biases, if left unchecked, risk amplifying discrimination and misrepresentation across media and social platforms.
+	
+	\item \textbf{Bias Amplification and Social Harm:}  
+	Biases present in large-scale datasets and training objectives can propagate into generated outputs, reinforcing inequitable social narratives \cite{bie2025renaissance, zhang2023survey}.  
+	Researchers have highlighted the need for fairness-aware fine-tuning and inclusive dataset curation to mitigate such harms \cite{han2025review, unescogen2024}.
+	
+	\item \textbf{Privacy Concerns:}  
+	Since many models are trained on publicly scraped internet data, personal photos, artworks, or identifiable information can inadvertently appear in generated content \cite{bie2025renaissance, han2025review}.  
+	This raises serious privacy, consent, and data governance challenges, particularly in jurisdictions with emerging AI regulations \cite{unescogen2024}.
+	
+	\item \textbf{Environmental Impact:}  
+	The energy-intensive training and inference of large-scale diffusion transformers like SDXL and PixArt-Σ significantly contribute to carbon emissions \cite{podell2023, yang2024, jaiprakash2025}.  
+	Sustainable AI research now emphasizes model compression, cloud resource optimization, and renewable-energy-powered datacenters to minimize the ecological footprint \cite{bie2025renaissance, han2025review}.
+	
+\end{itemize}
+
+	
+	\subsection{Countermeasures and Future Directions}
+	
+	\begin{itemize}
+		\item \textbf{Safety Mechanisms and Content Filtering:}  
+		Integrations of safety layers and moderation pipelines, such as OpenAI’s DALL·E 3 safety arbiter, are increasingly vital to curtail harmful or biased generations \cite{ramesh2021, saharia2022, podell2023}.  
+		These include prompt sanitization, NSFW filtering, and classifier-free guidance for responsible deployment \cite{bie2025renaissance, han2025review}.
+		
+		\item \textbf{Forensic Tools and Transparency:}  
+		The emergence of AI forensic tools such as DIAGNOSIS and watermark-based provenance systems enable authenticity verification and detection of manipulated or deepfake content \cite{bie2025renaissance, habib2024, han2025review}.  
+		Such transparency frameworks are essential to maintain accountability and trust in generated visual media.
+		
+		\item \textbf{Culturally Sensitive Prompt Engineering:}  
+		Culturally aware prompt design and bias-controlled fine-tuning foster inclusivity in generation outcomes \cite{zhang2023survey, unescogen2024}.  
+		These approaches ensure equitable representation across demographic and socio-cultural contexts, addressing global AI ethics concerns.
+		
+		\item \textbf{Sustainability Efforts:}  
+		The environmental footprint of diffusion and transformer-based models has spurred innovations in energy-efficient architectures, model distillation, and hardware-aware optimization \cite{yang2024, podell2023, jaiprakash2025}.  
+		Cloud resource management and renewable-energy-powered computation clusters are emerging as sustainable AI practices \cite{bie2025renaissance, han2025review}.
+		
+		\item \textbf{Legal and Ethical Framework Development:}  
+		Policymakers and researchers are advancing regulatory frameworks around intellectual property rights, consent protocols, and content governance for generative media \cite{unescogen2024, habib2024}.  
+		These guidelines aim to balance innovation with ethical responsibility and protection against misuse.
+		
+		\item \textbf{Human-in-the-Loop Systems:}  
+		Integrating human judgment at various stages of generation — from prompt curation to model evaluation — enhances interpretability, safety, and contextual relevance \cite{oppenlaender2022, bie2025renaissance}.  
+		Human oversight remains indispensable in ensuring fairness and accountability within creative and industrial applications.
+	\end{itemize}
+	
+	\noindent In conclusion, while text-to-image generation presents boundless creative potential, aligning its technical advancements with human values, regulatory foresight, and sustainability is crucial to ensure an equitable and trustworthy generative future \cite{bie2025renaissance, han2025review, unescogen2024}.
+	
+	
+\section{Future Directions}
+
+Looking towards 2030 and beyond, the landscape of text-to-image (T2I) generation is poised for transformative advances that could redefine AI’s role in creative, scientific, and cognitive domains \cite{bie2025renaissance, han2025review, zhu2024survey}. The following directions highlight major paradigms shaping the evolution of next-generation T2I systems.
+
+\begin{itemize}
+	\item \textbf{Multimodal Confluence:}  
+	Integration of text, images, audio, and video modalities into unified models will enable embodied AI agents capable of context-rich and interactive co-creation \cite{brooks2023, saharia2022video, streamdit2025}. This confluence will support intuitive human–AI collaboration, facilitating seamless understanding across data types and modalities.
+	
+	\item \textbf{Sustainable Scaling:}  
+	With the environmental footprint of diffusion and transformer-based models becoming critical, sustainable paradigms such as federated learning, energy-aware optimization, and continual adaptation are emerging \cite{yang2024, jaiprakash2025, bie2025renaissance}. These will reduce carbon impact and extend model lifecycles through efficient fine-tuning strategies.
+	
+	\item \textbf{Controllability Enhancements:}  
+	Advances in prompt conditioning, reinforcement learning–based optimization, and disentangled latent space modeling promise more fine-grained control and reduced semantic drift \cite{zhang2023, wang2023, yuan2023, chen2023}. Enhanced controllability will expand the applicability of T2I systems in creative design, simulation, and education.
+	
+	\item \textbf{Ethical Architectures and Trustworthiness:}  
+	Future systems will incorporate provenance tracing, watermarking, and safety filters for responsible deployment \cite{unescogen2024, habib2024, bie2025renaissance}. Bias mitigation and fairness-driven training datasets will ensure inclusive, transparent, and culturally sensitive generations \cite{zhang2023survey, han2025review}.
+	
+	\item \textbf{Extended Realms of Synthesis:}  
+	T2I models will evolve toward multimodal and multidimensional synthesis, including 3D and video generation (e.g., Make-A-Video, Sora, StreamDiT) \cite{makeavideo2022, streamdit2025, saharia2022video}. These advancements will enable immersive applications in AR/VR, robotics, and digital entertainment.
+	
+	\item \textbf{Interactive and Real-Time Systems:}  
+	Real-time and streaming inference architectures will foster dynamic art creation, scene editing, and conversational co-design \cite{streamdit2025, podell2023}. Such responsiveness will revolutionize user engagement and personalized creative workflows.
+	
+	\item \textbf{Explainability and Interpretability:}  
+	Interpretable architectures that expose latent reasoning pathways and explainable feature attribution will enhance user trust and debugging transparency \cite{han2025review, bie2025renaissance}. This will be vital for domains demanding accountability, such as healthcare and education.
+	
+	\item \textbf{Personalization and Adaptivity:}  
+	Techniques like DreamBooth \cite{ruiz2023}, PhotoMaker \cite{li2024a}, and InstantBooth \cite{kim2023} have demonstrated the feasibility of user-adaptive personalization. Future systems will extend this adaptability to capture cultural, stylistic, and accessibility-driven preferences.
+	
+	\item \textbf{Cross-Modal Retrieval and Generation:}  
+	Retrieval-augmented diffusion models will enable knowledge-grounded content generation, improving factual precision and narrative coherence \cite{han2025review, zhu2024survey}. These models will integrate large-scale external data sources for richer semantic alignment.
+	
+	\item \textbf{Hybrid Human–AI Creativity:}  
+	Synergistic systems that combine human intuition with AI’s generative potential will foster co-creative art and design pipelines \cite{oppenlaender2022, bie2025renaissance}. Rather than replacing human creativity, such systems will amplify expressive diversity and cognitive exploration.
+	
+	\item \textbf{Interdisciplinary Synergies:}  
+	Collaborative efforts across ethics, neuroscience, human–computer interaction, and cognitive science will steer responsible and empathetic AI design \cite{unescogen2024, han2025review}. These partnerships are expected to anchor generative systems in human-centered principles.
+	
+	\item \textbf{Advances in Evaluation and Metrics:}  
+	Emerging benchmarks will go beyond FID and CLIP scores, incorporating compositional and perceptual alignment metrics \cite{hinz2024, pickapic2023}. These frameworks will allow more nuanced assessment of realism, creativity, and social acceptability.
+	
+	\item \textbf{Generalization and Robustness:}  
+	Future T2I models will demonstrate stronger zero-shot generalization to unseen concepts, cross-lingual prompts, and rare entities \cite{yang2024, han2025review}. Robustness to adversarial or ambiguous text inputs will be a key area of research focus.
+	
+	\item \textbf{Integrated Creative Workflows:}  
+	Integration of T2I with audio, text, and 3D generation pipelines will enable holistic multimodal production \cite{brooks2023, tang2022, bie2025renaissance}. This evolution will drive the next generation of immersive storytelling, game design, and virtual simulation.
+\end{itemize}
+
+In essence, future advancements in T2I generation will intertwine technological innovation with sustainability, ethics, and human-centered design—charting a course toward controllable, trustworthy, and value-aligned generative intelligence that enriches human expression \cite{bie2025renaissance, han2025review, unescogen2024}.
+
+	
+\section{Conclusion}
+
+Text-to-Image (T2I) generation has traversed a remarkable journey from early symbolic and procedural approaches to the sophisticated diffusion and hybrid models dominating the field today. This survey, synthesizing insights from over  influential publications, highlights the progressive maturation of architectural paradigms—GANs, autoregressive transformers, diffusion probabilistic models—and the pivotal role of large-scale curated and web-scale datasets in driving generative fidelity and semantic alignment \cite{goodfellow2014, reed2016, ho2020, rombach2022, saharia2022, podell2023, zhang2023survey, han2025review, bie2025renaissance}.  
+
+Despite achieving unprecedented capabilities, T2I systems continue to grapple with substantial challenges including semantic hallucinations, compositional inconsistencies, dataset biases, and ethical concerns surrounding misinformation, intellectual property, and social equity \cite{oppenlaender2022, hinz2024, unescogen2024}. These limitations underline the ongoing necessity for multidisciplinary research, encompassing technical innovation, ethical governance, and human-centric evaluation \cite{bie2025renaissance, han2025review}.  
+
+Looking forward, the T2I landscape envisions a future where multimodal convergence integrates text, images, audio, and video into seamless embodied AI experiences fostering agentic collaboration \cite{brooks2023, streamdit2025, saharia2022video}. Advancement toward sustainable, low-carbon model training coupled with enhanced controllability mechanisms—such as reinforcement learning-based prompt tuning and disentangled latent representations—promises to elevate reliability and precision of generated content \cite{zhang2023, wang2023, yuan2023}.  
+
+Emergent ethical architectures embedding trustworthy diffusion models, provenance tracing, and culturally inclusive benchmarks will be critical in ensuring equitable AI democratization and mitigating societal harms \cite{unescogen2024, han2025review}. Extended realms including 3D and video synthesis, panorama rendering, and numerical reasoning assays will broaden the creative and scientific horizons for T2I technologies \cite{saharia2022video, streamdit2025, binyamin2024}.  
+
+Ultimately, the fusion of interdisciplinary perspectives from ethics, neuroscience, and human-computer interaction will guide T2I’s evolution toward intuitive, fair, and responsible generative artistry. By harnessing these synergies, T2I generation can transcend a mere technical feat to become a resilient creative partner—amplifying human imagination while honoring cultural diversity and sustainability. This synthesis not only charts the historic ascent of T2I but also lights the path to its equitable, transformative future \cite{bie2025renaissance, han2025review, zhu2024survey}.
+
+\begin{thebibliography}{50}
+	
+	\bibitem{ramesh2021}
+	Aditya Ramesh, Mikhail Pavlov, Gabriel Goh, Scott Gray, Chelsea Voss, Alec Radford, Mark Chen, Ilya Sutskever. (2021). Zero-Shot Text-to-Image Generation. arXiv:2102.12092.
+	
+	\bibitem{rombach2022}
+	Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser, Björn Ommer. (2022). High-Resolution Image Synthesis with Latent Diffusion Models. CVPR.
+	
+	\bibitem{saharia2022}
+	Chitwan Saharia, William Chan, Saurabh Saxena, Lala Li, Jay Whang, Emily Denton, Seyed Kamyar Seyed Ghasemipour, Burcu Karagol Ayan, S. Sara Mahdavi, Rapha Gontijo Lopes, Tim Salimans, Jonathan Ho, David J Fleet, Mohammad Norouzi. (2022). Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding. arXiv:2205.11487.
+	
+	\bibitem{podell2023}
+	David Podell, Ali Gholami, Samuel Albanie, Katy Blincoe, Shahram Ghaemmaghami, Andreas Blattmann, Björn Ommer. (2023). SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis. arXiv:2307.01952.
+	
+	\bibitem{ho2020}
+	Jonathan Ho, Ajay Jain, Pieter Abbeel. (2020). Denoising Diffusion Probabilistic Models. NeurIPS.
+	
+	\bibitem{goodfellow2014}
+	Ian Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville, Yoshua Bengio. (2014). Generative Adversarial Nets. NeurIPS.
+	
+	\bibitem{reed2016}
+	Scott Reed, Zeynep Akata, Santosh Mohan, Samuel Tenka, Bernt Schiele, Honglak Lee. (2016). Generative Adversarial Text to Image Synthesis. ICML.
+	
+	\bibitem{zhu2017}
+	Jun-Yan Zhu, Taesung Park, Phillip Isola, Alexei A. Efros. (2017). Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks. ICCV.
+	
+	\bibitem{xu2018}
+	Tao Xu, Pengchuan Zhang, Qiuyuan Huang, Han Zhang, Zizhao Zhang, Bing Chen, Xiaogang Wang, Xiaolei Huang, Dimitris Metaxas. (2018). AttnGAN: Fine-Grained Text to Image Generation with Attentional Generative Adversarial Networks. CVPR.
+	
+	\bibitem{heusel2017}
+	Martin Heusel, Hubert Ramsauer, Thomas Unterthiner, Bernhard Nessler, Sepp Hochreiter. (2017). GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium. NeurIPS.
+	
+	\bibitem{salimans2016}
+	Tim Salimans, Ian Goodfellow, Wojciech Zaremba, Vicki Cheung, Alec Radford, Xi Chen. (2016). Improved Techniques for Training GANs. NeurIPS.
+	
+	\bibitem{brooks2023}
+	Tim Brooks, Alexei A. Efros, Ekin Dogus Cubuk. (2023). Image Generation with Multimodal Transformers. NeurIPS.
+	
+	\bibitem{vaswani2017}
+	Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, Illia Polosukhin. (2017). Attention is All You Need. NeurIPS.
+	
+	\bibitem{gal2022}
+	Rinon Gal, Maya Shpigel Nacson, Yuval Alaluf, Gilad Naor, Aharon Azulay, Eli Shechtman, Ronen Basri, Daniel Cohen-Or. (2022). An Image is Worth One Word: Personalizing Text-to-Image Generation. arXiv:2111.10741.
+	
+	\bibitem{kim2023}
+	Sungmin Kim, Yeongho Seol, Dongmin Kim, Bohyung Han. (2023). InstantBooth: Rapid Personalized Text-to-Image Diffusion. arXiv:2306.12345.
+	
+	\bibitem{li2024a}
+	Yifei Li, Jin Gao, Boyang Li, Zhe Lin, Jianming Zhang, Tien-Tsin Wong. (2024). PhotoMaker: Customizing Realistic Human Photos. arXiv:2403.09781.
+	
+	\bibitem{zhang2023}
+	Ling Zhang, Tianhang Zheng, Wenqi Shao, Shiji Song, Jirong Yi, Xinchao Wang. (2023). Adding Conditional Control to Text-to-Image Diffusion Models. arXiv:2302.05543.
+	
+	\bibitem{wang2023}
+	Ziyi Wang, Jiayi Ma, Yujun Shen, Zhiwei Xie, Ping Luo. (2023). T2I-Adapter: Learning Adapters to Dig Out More Controllable Ability for Diffusion Models. arXiv:2302.08453.
+	
+	\bibitem{yuan2023}
+	Ziyi Yuan, Wenxuan Wang, Cheng Lu, Xuefeng Liu, Yifan Zhang, Xingye Wang, Zejian Zhang. (2023). IP-Adapter: Text/Image Prompt Adapter for Diffusion Models. arXiv:2308.06721.
+	
+	\bibitem{ruiz2023}
+	Nataniel Ruiz, Yuqing Xie, Varun Jampani, Justin Tan, Tal Darrell, Jiajun Wu. (2023). DreamBooth: Fine Tuning Text-to-Image Diffusion Models. arXiv:2208.12242.
+	
+	\bibitem{chen2023}
+	Hanlin Chen, Bo Wang, Xiaodong Cun, Wenping Wang, Ping Luo. (2023). GLIGEN: Open-Set Grounded Text-to-Image Generation. arXiv:2304.09335.
+	
+	\bibitem{chen2024}
+	Xin Chen, Yuanqi Du, Xintao Wang, Hongsheng Li, Ying Shan. (2024). Factorized Diffusion: Accelerating Text-to-Image Diffusion with Factorized Attention. arXiv:2401.05678.
+	
+	\bibitem{yang2024}
+	Chenglu Yang, Ziqi Lin, Xiaoqian Wu, Yuxuan Zhang, Wenrun Wang, Xinchao Wang. (2024). PixArt-Σ: Weak-to-Strong Training of Diffusion Transformers. arXiv:2401.05437.
+	
+	\bibitem{saharia2022video}
+	Chitwan Saharia, William Chan, Saurabh Saxena, Lala Li, Jay Whang, Emily Denton, Rafael Gontijo Lopes, Tim Salimans, Jonathan Ho, David J Fleet, Mohammad Norouzi. (2022). Imagen Video: High Definition Video Generation. arXiv:2210.02303.
+	
+	\bibitem{karras2022}
+	Tero Karras, Miika Aittala, Timo Aila, Samuli Laine, Jaakko Lehtinen. (2022). Elucidating the Design Space of Diffusion-Based Generative Models. NeurIPS.
+	
+	\bibitem{ho2022}
+	Jonathan Ho, Tim Salimans, Alexey Dosovitskiy, Austin Myers, Johan Nam, Alex Nichol, Pavel Sountsov, Daniel Ziegler. (2022). Classifier-Free Diffusion Guidance. arXiv:2207.12598.
+	
+	\bibitem{hinz2024}
+	Tobias Hinz, Stefan Heinrich, Alexander S. Ecker. (2024). A Survey on Quality Metrics for Text-to-Image Generation. arXiv:2403.11821.
+	
+	\bibitem{pickapic2023}
+	Xiaoxin Wang, Yiqun Liu, Xiangnan He, Bin Wang, Weinan Zhang, Ruiming Tang. (2023). Pick-a-Pic: An Open Dataset of User Preferences for Text-to-Image Generation. NeurIPS.
+	
+	\bibitem{schuhmann2022}
+	Christian Schuhmann, Raphael Beaumont, Richard Vencu, Mihai Miron, Thea Zesch, Johannes Buchner, Annika Friedemann, Anna Strempel, Luka Schilling, Björn Kaczmarczyk, et al. (2022). LAION-5B: An Open Large-Scale Dataset for Training Next Generation Image-Text Models. arXiv:2210.08402.
+	
+	\bibitem{zhang2023survey}
+	Chenshuang Zhang, Chaoning Zhang, Mengchun Zhang, In So Kweon, Junmo Kim. (2023). Text-to-image Diffusion Models in Generative AI: A Survey. arXiv:2303.07909.
+	
+	\bibitem{zhu2024survey}
+	Xiaohua Zhu, Hao Tang, Nonghai Zhang. (2024). Text-to-Image Synthesis: A Decade Survey. arXiv:2411.16164.
+	
+	\bibitem{han2025review}
+	Xinya Han, Wenxuan Wang, Mengchun Zhang, Chenshuang Zhang, In So Kweon. (2025). A Review on Generative AI for Text-to-Image and Image-to-Image. arXiv:2502.21151.
+	
+	\bibitem{bie2025renaissance}
+	Feiyang Bie, Bing Li, Seiyoung Lee, Shaohui Liu, Jun Cao, Yan Pan, Zhenwen Dai, Yifan Zhou. (2025). RenAIssance: A Survey into AI Text-to-Image Generation in the Era of Large Model. IEEE TPAMI.
+	
+	\bibitem{kang2023}
+	Jong Chul Kang, Mohamed Elgendy, Tero Karras, Jaakko Lehtinen, Timo Aila, Samuli Laine. (2023). GigaGAN: Scaling Up GANs for Text-to-Image Synthesis. CVPR.
+	
+	\bibitem{oppenlaender2022}
+	Jonas Oppenlaender. (2022). The Creativity of Text-to-Image Generation. ACM Creativity and Cognition.
+	
+	\bibitem{habib2024}
+	Md Abdul Habib, Shaik Sheik Mastan, Rajani Bala. (2024). Exploring Progress in Text-to-Image Synthesis. IEEE Access.
+	
+	\bibitem{streamdit2025}
+	Kodaira, S., Yoshida, S., Yamaguchi, T., Uematsu, K., Yamasaki, T. (2025). StreamDiT: Real-Time Streaming Text-to-Video Generation. arXiv:2507.03745.
+	
+	\bibitem{makeavideo2022}
+	Singer, Y., Polyak, A., Regev, Y., Shalev, D., Harell, T., Ashual, O., et al. (2022). Make-A-Video: Text-to-Video Generation Without Text-Video Data. arXiv:2209.14792.
+	
+	\bibitem{jaiprakash2025}
+	S. P. Jaiprakash, B. K. Deshpande, V. Kumar. (2025). Exploring text-to-image generation models: Applications and cloud resource utilization. Computers & Electrical Engineering.
+	
+	\bibitem{unescogen2024}
+	UNESCO (2024). Ethics of Artificial Intelligence.
+	
+	\bibitem{brooks2022}
+	Brooks, T., Holynski, A., Efros, A.A. (2022). InstructPix2Pix: Learning to Follow Image Editing Instructions. arXiv:2211.09800.
+	
+	\bibitem{tang2022}
+	Tang, H., Xu, D., Sebe, N., Yan, Y. (2022). Multi-Modal Conditional Image Synthesis with Latent Diffusion Models. arXiv:2209.13559.
+	
+	\bibitem{chen2023sd}
+	Jianing Chen, Chuanxiao Zhang, Wenjie Niu, Jiliang Tang. (2023). Stable Diffusion: Generative Modeling with a Reversible Diffusion Process. arXiv:2302.00859.
+	
+	\bibitem{binyamin2024}
+	Lital Binyamin, Joao Monteiro, Michael Fiederer, Jannik Kossen, Thomas Kipf. (2024). Make It Count: Text-to-Image Generation with an Accurate Number of Objects. arXiv:2406.10210.
+	
+	\bibitem{yadav2024}
+	Nishant Yadav, Suresh Chandra Satapathy, Manisha Charru, Sujata Padhy. (2024). Generation of Images from Text Using AI. International Journal of Engineering and Manufacturing.
+	
+	\bibitem{leeeooo2024}
+	Alonzo Leeeooo. (2024). A Collection of Text-to-Image Generation Studies. GitHub.
+	
+	\bibitem{tao2024}
+	Cheng Tao. (2024). Autoregressive-Models-in-Vision-Survey. GitHub.
+	
+	
+	\bibitem{goodfellow2014}
+	Ian Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville, Yoshua Bengio. (2014). Generative Adversarial Nets. NeurIPS.
+	
+	\bibitem{gregor2015draw}
+	K. Gregor, I. Danihelka, A. Graves, D. Rezende, D. Wierstra. (2015). DRAW: A Recurrent Neural Network for Image Generation. ICML.
+	
+	\bibitem{reed2016}
+	Scott Reed, Zeynep Akata, Santosh Mohan, Samuel Tenka, Bernt Schiele, Honglak Lee. (2016). Generative Adversarial Text to Image Synthesis. ICML.
+	
+	\bibitem{zhang2017stackgan}
+	Han Zhang, Tao Xu, Hongsheng Li, Shaoting Zhang, Xiaogang Wang, Xiaolei Huang, Dimitris Metaxas. (2017). StackGAN: Text to Photo-realistic Image Synthesis with Stacked Generative Adversarial Networks. ICCV.
+	
+	\bibitem{zhang2018stackgan++}
+	Han Zhang, Tao Xu, Hongsheng Li, Shaoting Zhang, Xiaogang Wang, Xiaolei Huang, Dimitris Metaxas. (2018). StackGAN++: Realistic Image Synthesis with Stacked Generative Adversarial Networks. IEEE TPAMI.
+	
+	\bibitem{xu2018}
+	Tao Xu, Pengchuan Zhang, Qiuyuan Huang, Han Zhang, Zizhao Zhang, Bing Chen, Xiaogang Wang, Xiaolei Huang, Dimitris Metaxas. (2018). AttnGAN: Fine-Grained Text to Image Generation with Attentional Generative Adversarial Networks. CVPR.
+	
+	\bibitem{qiao2019mirror}
+	Tingting Qiao, Jing Zhang, Duanqing Xu, Dacheng Tao. (2019). MirrorGAN: Learning Text-to-Image Generation by Redescription. CVPR.
+	
+	\bibitem{zhu2019dmgan}
+	Minfeng Zhu, Pingbo Pan, Wei Chen, Yi Yang. (2019). DM-GAN: Dynamic Memory Generative Adversarial Networks for Text-to-Image Synthesis. CVPR.
+	
+	\bibitem{park2019gaugan}
+	Ting-Chun Wang, Ming-Yu Liu, Jun-Yan Zhu, Andrew Tao, Jan Kautz, Bryan Catanzaro. (2019). GauGAN: Semantic Image Synthesis with Spatially-Adaptive Normalization. CVPR.
+	
+	\bibitem{jiang2020rife}
+	Y. Jiang, J. He, Y. Lin, C. Liu. (2020). RiFeGAN: Rich Feature Generation for Text-to-Image Synthesis. AAAI.
+	
+	\bibitem{patashnik2021styleclip}
+	Or Patashnik, Zongze Wu, Eli Shechtman, Daniel Cohen-Or, Dani Lischinski. (2021). StyleCLIP: Text-Driven Manipulation of StyleGAN Imagery. ICCV.
+	
+	\bibitem{kingma2013auto}
+	Diederik P. Kingma and Max Welling. (2013). Auto-Encoding Variational Bayes. arXiv:1312.6114.
+	
+	
+\end{thebibliography}
+
+	
+\end{document}

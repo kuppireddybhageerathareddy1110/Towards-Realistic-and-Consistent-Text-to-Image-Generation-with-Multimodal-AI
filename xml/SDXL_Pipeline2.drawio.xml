@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="SDXL_ControlNet_Pipeline" id="sdxl-pipeline-001">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Text Prompt -->
+        <mxCell id="text_prompt" value="Text Prompt&#10;(e.g., 'noble paladin')" style="rounded=1;fillColor=#ADD8E6;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="50" width="160" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Text Encoder -->
+        <mxCell id="text_encoder" value="Text Encoder&#10;(CLIP-like embedding)" style="rounded=1;fillColor=#90EE90;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="130" width="160" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- UNet Denoiser -->
+        <mxCell id="unet" value="UNet Denoiser&#10;(SDXL backbone)" style="rounded=1;fillColor=#D8BFD8;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="210" width="160" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- ControlNet -->
+        <mxCell id="controlnet" value="ControlNet&#10;(edge / pose conditioning)" style="rounded=1;fillColor=#FFA500;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="220" y="210" width="160" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Classifier-Free Guidance -->
+        <mxCell id="cfg" value="Classifier-Free Guidance&#10;(scale s)" style="rounded=1;fillColor=#FFD700;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="580" y="150" width="160" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Reference Images -->
+        <mxCell id="refs" value="Reference Images&#10;(front/back/action)" style="rounded=1;fillColor=#E0FFFF;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="220" y="130" width="160" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- VAE Decoder -->
+        <mxCell id="vae" value="VAE Decoder&#10;(latent → image)" style="rounded=1;fillColor=#ADD8E6;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="300" width="160" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Output Image -->
+        <mxCell id="output" value="Output Image&#10;(turnarounds / scenes / poses)" style="rounded=1;fillColor=#FF9999;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="380" width="180" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Parameters -->
+        <mxCell id="params" value="Parameters:&#10;num_steps, guidance_scale, controlnet_scale" style="rounded=1;fillColor=#FFFF99;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="600" y="300" width="180" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Arrows -->
+        <mxCell id="a1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="text_prompt" target="text_encoder" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="text_encoder" target="unet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="refs" target="controlnet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="controlnet" target="unet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="cfg" target="unet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a6" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="unet" target="vae" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a7" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="vae" target="output" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a8" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;" edge="1" source="params" target="unet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
