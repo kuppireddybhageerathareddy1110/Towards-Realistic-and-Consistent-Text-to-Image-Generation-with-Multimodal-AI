@@ -3,7 +3,8 @@
 
 > **Capstone Project – B.Tech Computer Science and Engineering**  
 > **VIT-AP University | December 2025**
-
+> 
+> **https://onedrive.live.com/?id=928F789C61665B0E%21sf4a38d9e9cb9458ba8fbc5cc2542e0b8&cid=928F789C61665B0E&redeem=aHR0cHM6Ly8xZHJ2Lm1zL2YvYy85MjhmNzg5YzYxNjY1YjBlL0VvaElnSmpTVDhGRGljdUktX2JPMF9VQmZRZnl3QS1UWktSYi1BUC1SQ3FxS3c**
 This repository presents a **multimodal diffusion-based framework** for generating **realistic, identity-consistent text-to-image outputs** across **multiple viewpoints, actions, and narrative scenes**.  
 The work focuses on solving one of the core limitations of modern diffusion models: **maintaining character consistency across multiple generated images**.
 
